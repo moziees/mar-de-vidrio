@@ -1,0 +1,21 @@
+{
+  "id": "jmxke8yjpajicq8",
+  "objetivo": "trabaja ya",
+  "estado": "activo",
+  "revisionManual": false,
+  "aprobado": false,
+  "aprobadoEn": 0,
+  "actualizado": "2026-12-12T12:38:04.117Z",
+  "plan": [
+    {
+      "n": 1,
+      "texto": "Restaurar forjas en Mar_de_Vidrio.html: forjaBar, motorForjaBar, cargas de scripts y #sec-forjas operativa. Verificado 387713 bytes y pruebas:proyecto PASS.",
+      "estado": "hecho"
+    }
+  ],
+  "archivos": [
+    "Mar_de_Vidrio/Mar_de_Vidrio.html",
+    "pruebas/verificar_limpieza_forjas.cjs"
+  ],
+  "resumen": "Forjas restauradas y verificadas en Mar_de_Vidrio/Mar_de_Vidrio.html: 387.713 bytes, forjaBar (84.527), motorForjaBar (91.121), #sec-forjas activa (201.367), 18 cargas de scripts de forjas, 0 restos de data-forjas-desactivadas. pruebas:proyecto PASS con el HTML en testedFiles. Errores de recibo: ninguno real; el aviso del .py corresponde a un archivo eliminado e inexistente. Límite real: la interacción en navegador no es ejecutable en este entorno."
+}

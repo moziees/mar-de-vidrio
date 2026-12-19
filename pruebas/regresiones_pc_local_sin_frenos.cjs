@@ -1,0 +1,27 @@
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const root=path.join(__dirname,'..');
+const a=fs.readFileSync(path.join(root,'fuentes/workspace/archivos.js'),'utf8');
+const g=fs.readFileSync(path.join(root,'fuentes/workspace/agente.js'),'utf8');
+const c=fs.readFileSync(path.join(root,'fuentes/memoria/chats.js'),'utf8');
+let n=0; function ok(v,m){assert(v,m);n++;console.log('OK '+n+' · '+m)}
+ok(a.includes('async function wsFindExactDuplicates'), 'motor propio de duplicados exactos vive en Workspace');
+ok(a.includes("crypto.subtle.digest('SHA-256',data)"), 'huella rápida usa SHA-256 sobre muestras acotadas');
+ok(a.includes('async function wsFilesEqualExact'), 'verificación final compara contenido por bloques');
+ok(a.includes('const step=1024*1024'), 'comparación exacta no carga archivos gigantes enteros');
+ok(a.includes("if(a.size!==b.size)return false"), 'tamaño solo filtra; no demuestra duplicidad');
+ok(a.includes("action==='delete-exact'"), 'limpieza exacta es una acción explícita separada del escaneo');
+ok(a.includes("await wsEnsureExternalAuthority('eliminar duplicados exactos',{...opts,confirmed:true})"), 'borrado físico pasa por la autoridad común del escudo');
+ok(g.includes('```duplicates:'), 'agente conoce herramienta de duplicados de Mar de Vidrio');
+ok(g.includes('NO propongas terminal, bash ni scripts externos como sustituto'), 'sin carpeta no deriva la tarea a terminal');
+ok(g.includes('Conceder carpeta y continuar'), 'concesión del navegador es un único gesto y conserva la tarea');
+ok(c.includes("areq.kind === 'duplicates'"), 'chat ejecuta la herramienta de duplicados dentro de Workspace');
+ok(c.includes("appendWorkspaceGrantCard(path)"), 'ruta local sin permiso muestra concesión directa en vez de web/terminal');
+ok(c.includes("No la envíes a internet ni propongas terminal/bash como sustituto"), 'ruta local nunca cae a Internet ni terminal como falso reemplazo');
+ok(c.includes('list/read/scan/range/lines/duplicates'), 'ruta local conectada ofrece herramientas reales incluido dedupe');
+ok(g.includes('solo elimina coincidencias exactas verificadas por bloques'), 'prompt prohíbe borrar por tamaño o similitud');
+ok(a.includes('function mdvParseLocalDedupeIntent'), 'orden de duplicados se reconoce en el núcleo sin depender del modelo');
+ok(a.includes('function mdvResumePendingLocalTask'), 'tarea local queda pendiente y se reanuda tras conceder carpeta');
+ok(c.includes('const tareaLocal='), 'chat intercepta la orden local antes de llamar al modelo');
+ok(c.includes('sin terminal; si la orden implica borrar, pide confirmación antes del borrado'), 'UI explica continuidad tras el único permiso del navegador');
+ok(!a.includes('BigInt(file.lastModified'), 'fecha de modificación no participa en la identidad de bytes');
+console.log('PC LOCAL SIN FRENOS OK · '+n+'/'+n);

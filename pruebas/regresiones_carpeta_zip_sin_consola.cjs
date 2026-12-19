@@ -1,0 +1,21 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const cut=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+1));
+const adj=read('fuentes/workspace/adjuntos.js'),ws=read('fuentes/workspace/archivos.js'),agent=read('fuentes/workspace/agente.js');
+const JSZip=require(path.join(root,'vendor/jszip.js')),pako=require(path.join(root,'vendor/pako.js'));
+(async()=>{
+ const z=new JSZip();z.file('src/prueba.js','const suma=(a,b)=>a+b;');z.file('README.txt','Texto castellano');
+ const bytes=await z.generateAsync({type:'uint8array',compression:'DEFLATE'});
+ const file=new File([bytes],'proyecto.zip',{type:'application/zip'}),calls=[];
+ const handle={name:'proyecto',queryPermission:async()=> 'granted',requestPermission:async()=> 'granted'};
+ const ctx={Blob,File,TextDecoder,Uint8Array,DataView,pako,wsHandle:null,wsMode:'read',wsName:'',wsLastUndo:null,wsLastOp:'',browserProjectKey:'p',window:{showDirectoryPicker:async()=>handle},localStorage:{removeItem(){}},displayWorkspace(){calls.push('tree')},wsIdbPut:async()=>{},renderWsPanel(){},refreshWsList:async()=>{},mdvPendingForChat:()=>true,mdvResumePendingLocalTask:async()=>{throw Error('tarea no solicitada')},mdvProjectConnected:async()=>{throw Error('indexación no solicitada')},copiaDiaria:()=>{throw Error('copia no solicitada')},toast(){},wsCleanPath:x=>x,wsDirFor:async()=>({dir:{getFileHandle:async()=>({getFile:async()=>file})},file:'proyecto.zip'}),handleAttachFiles:async f=>{calls.push('attach');assert.equal(f[0].size,file.size)},wsGetHandle:async()=>({kind:'file',h:{getFile:async()=>file}}),wsIsHiddenPath:()=>false,wsIsSecretPath:()=>false,mdvAdaptiveBlockSize:()=>1024};
+ vm.createContext(ctx);
+ vm.runInContext(cut(adj,'function mdvTextoMuestra','async function handleAttachFiles')+cut(ws,'async function pickWorkspace','async function reconnectWorkspace')+cut(ws,'async function openWorkspaceFile','async function wsSaveActive')+cut(agent,'async function wsArchivoTextoAgente','async function wsLineasTextoAgente')+'\nthis.api={pickWorkspace,openWorkspaceFile,wsArchivoTextoAgente,mdvAbrirPaquete}',ctx);
+ assert.equal(await ctx.api.pickWorkspace({shareOnly:true}),handle);
+ await ctx.api.openWorkspaceFile('proyecto.zip');assert.ok(calls.includes('attach'));
+ const r=await ctx.api.wsArchivoTextoAgente('proyecto.zip',null);const text=await r.archivo.text();
+ assert.ok(text.includes('src/prueba.js')&&text.includes('const suma=')&&text.includes('Texto castellano'));
+ const attached=await ctx.api.wsArchivoTextoAgente('adjunto:proyecto.zip',null,new Map([['adjunto:proyecto.zip',file]]));
+ assert.ok((await attached.archivo.text()).includes('const suma='));
+ console.log('PASS carpeta compartida sin tarea/copia automática, ZIP real comprimido leído por agente y adjunto sin consola');
+})().catch(e=>{console.error(e);process.exitCode=1});

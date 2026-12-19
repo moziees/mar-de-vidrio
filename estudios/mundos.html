@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mundos · Mar de Vidrio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0e14;color:#e8ecf3;font:14px system-ui,sans-serif}
+  canvas{display:block}
+  #hud{position:fixed;left:12px;top:10px;display:grid;gap:6px;max-width:46vw;pointer-events:none}
+  #hud .fila{background:#0b0e14;border:1px solid #2a3344;border-radius:10px;padding:6px 10px}
+  #barra{position:fixed;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:52vw}
+  #barra button{background:#151b27;color:#e8ecf3;border:1px solid #33405a;border-radius:999px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}
+  #barra button.on{background:#e8ecf3;color:#0b0e14}
+  #mapa{position:fixed;right:12px;bottom:12px;width:170px;height:170px;border:2px solid #33405a;border-radius:12px;background:#0b0e14}
+  #aviso{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#0b0e14;border:2px solid #e8ecf3;border-radius:12px;padding:10px 18px;font:700 18px system-ui;display:none;text-align:center}
+  #ayuda{position:fixed;left:12px;bottom:12px;background:#0b0e14;border:1px solid #2a3344;border-radius:10px;padding:8px 12px;font-size:12px;line-height:1.5;max-width:46vw}
+  #mira{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border:2px solid #fff;border-radius:50%;display:none;pointer-events:none}
+  #paleta{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:none;gap:6px}
+  #paleta button{width:30px;height:30px;border-radius:8px;border:2px solid #0b0e14;cursor:pointer}
+  #paleta button.on{border-color:#fff}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="fila" id="hudModo">Ciudad abierta</div>
+  <div class="fila" id="hudDatos">Dinero: 0 · Velocidad: 0 km/h</div>
+  <div class="fila" id="hudMision">Misión: ve al marcador amarillo</div>
+  <div class="fila" id="hudRed">Multijugador: entra en una sala P2P (Redes → P2P) con tus amigos</div>
+</div>
+<div id="barra">
+  <button id="bCiudad" class="on" type="button">Ciudad abierta</button>
+  <button id="bConstruir" type="button">Construir</button>
+  <button id="bGuardar" type="button">Guardar mundo</button>
+  <button id="bPiezas" type="button">Cargar piezas</button>
+</div>
+<canvas id="mapa" width="170" height="170" aria-label="Minimapa"></canvas>
+<div id="aviso" role="status"></div>
+<div id="mira"></div>
+<div id="paleta" role="toolbar" aria-label="Color del bloque"></div>
+<div id="ayuda"></div>
+<script src="ultraforge/vendor/three.min.js"></script>
+<script>
+'use strict';
+/* ═══ MUNDOS · motor de juegos de la casa ═══
+   Dos modos: «Ciudad abierta» (andar, subir al coche, conducir, tráfico, peatones, misiones) y «Construir»
+   (bloques de colores, como un juego de construir). Las PIEZAS (scripts que pides a la IA en Mar de Vidrio)
+   llegan por mensaje desde la casa y se ejecutan aquí dentro, aisladas: no ven tu casa ni tus archivos.
+   API de piezas: ver «mundo» más abajo. Original de la casa: sin marcas ni personajes de otros juegos. */
+const T = THREE;
+const escena = new T.Scene();
+escena.background = new T.Color(0x9cc8ef);
+escena.fog = new T.Fog(0x9cc8ef, 120, 420);
+const camara = new T.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 900);
+const render = new T.WebGLRenderer({antialias:true});
+render.setPixelRatio(Math.min(2, devicePixelRatio));
+render.setSize(innerWidth, innerHeight);
+render.shadowMap.enabled = true; render.shadowMap.type = T.PCFSoftShadowMap;
+render.outputColorSpace = T.SRGBColorSpace; render.toneMapping = T.ACESFilmicToneMapping; render.toneMappingExposure = 1.05;
+document.body.appendChild(render.domElement);
+addEventListener('resize', () => { camara.aspect = innerWidth / innerHeight; camara.updateProjectionMatrix(); render.setSize(innerWidth, innerHeight); });
+escena.add(new T.HemisphereLight(0xdfefff, 0x4a4036, 0.75));
+const sol = new T.DirectionalLight(0xfff1dc, 1.6); sol.position.set(80, 140, 60);
+/* Sombras nítidas alrededor del jugador (la caja de sombra le sigue). */
+sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, {left:-70, right:70, top:70, bottom:-70, near:10, far:400}); sol.shadow.bias = -0.0008;
+escena.add(sol); escena.add(sol.target);
+
+/* ── Ciudad: cuadrícula de calles y manzanas ── */
+const CELDA = 40, CALLE = 12, N = 9, LADO = CELDA * N;           // 9×9 manzanas
+const mitad = LADO / 2;
+const solido = [];                                               // cajas que chocan (edificios)
+const tHierba = texturaRuido('#3f5a36'); tHierba.repeat.set(60, 60);
+const suelo = new T.Mesh(new T.PlaneGeometry(LADO + 200, LADO + 200), new T.MeshStandardMaterial({map:tHierba, roughness:1}));
+suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo);
+const tAsf = texturaRuido('#2b2f36', true); tAsf.repeat.set(40, 1);
+const asfalto = new T.MeshStandardMaterial({map:tAsf, roughness:0.92}), acera = new T.MeshStandardMaterial({map:texturaRuido('#9aa0a8'), roughness:0.85});
+const linea = new T.MeshBasicMaterial({color:0xf2d24b});
+for(let i = 0; i <= N; i++){
+  const p = -mitad + i * CELDA;
+  for(const [w, d, x, z] of [[LADO + CALLE, CALLE, 0, p], [CALLE, LADO + CALLE, p, 0]]){
+    const c = new T.Mesh(new T.PlaneGeometry(w, d), asfalto); c.rotation.x = -Math.PI / 2; c.position.set(x, 0.02, z); c.receiveShadow = true; escena.add(c);
+    const l = new T.Mesh(new T.PlaneGeometry(w === CALLE ? 0.4 : w, d === CALLE ? 0.4 : d), linea); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.03, z); escena.add(l);
+  }
+}
+function texturaFachada(base){
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 64, 128);
+  for(let y = 6; y < 124; y += 12) for(let x = 5; x < 60; x += 14){
+    const luz = Math.random();
+    g.fillStyle = luz < 0.18 ? '#ffe7a3' : luz < 0.3 ? '#cfe3ff' : '#2a3442'; g.fillRect(x, y, 9, 7);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y + 7, 9, 1);
+  }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function texturaRuido(color, fino){
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = color; g.fillRect(0, 0, 128, 128);
+  for(let i = 0; i < (fino ? 2600 : 1400); i++){ const v = Math.random() * 40 - 20; g.fillStyle = 'rgba(' + (v > 0 ? '255,255,255' : '0,0,0') + ',' + Math.abs(v) / 160 + ')'; g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; return t;
+}
+const azar = (() => { let s = 20260101; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; })();
+const colores = [0xd9d2c5, 0xb8c4d6, 0xc98f6b, 0x8fa3b8, 0xe0c98f, 0x9aa38f, 0xcfa1a1, 0x7f8fa6];
+const geoCaja = new T.BoxGeometry(1, 1, 1);
+const matPoste = new T.MeshStandardMaterial({color:0x2d3138, metalness:0.6, roughness:0.4}), matLuz = new T.MeshStandardMaterial({color:0xfff2c4, emissive:0xffe08a, emissiveIntensity:1.2});
+function farola(x, z){
+  const p = new T.Mesh(new T.CylinderGeometry(0.08, 0.12, 5, 6), matPoste); p.position.set(x, 2.5, z); p.castShadow = true; escena.add(p);
+  const l = new T.Mesh(new T.SphereGeometry(0.28, 10, 8), matLuz); l.position.set(x, 5.1, z); escena.add(l);
+}
+const matTronco = new T.MeshStandardMaterial({color:0x6b4a2f, roughness:1}), matHoja = new T.MeshStandardMaterial({color:0x3d7a35, roughness:0.9});
+function arbol(x, z){
+  const t = new T.Mesh(new T.CylinderGeometry(0.2, 0.3, 2.4, 7), matTronco); t.position.set(x, 1.4, z); t.castShadow = true; escena.add(t);
+  const s = 1.4 + azar() * 1.2;
+  for(const [dy, r] of [[2.8, s], [3.8, s * 0.75], [4.6, s * 0.45]]){ const h = new T.Mesh(new T.IcosahedronGeometry(r, 1), matHoja); h.position.set(x, dy, z); h.castShadow = true; escena.add(h); }
+}
+for(let i = 0; i < N; i++) for(let j = 0; j < N; j++){
+  const cx = -mitad + i * CELDA + CELDA / 2, cz = -mitad + j * CELDA + CELDA / 2, util = CELDA - CALLE;
+  const ac = new T.Mesh(new T.BoxGeometry(util, 0.3, util), acera); ac.position.set(cx, 0.15, cz); ac.receiveShadow = true; escena.add(ac);
+  /* Farolas en las esquinas de la manzana */
+  for(const [fx, fz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) farola(cx + fx * (util / 2 - 0.8), cz + fz * (util / 2 - 0.8));
+  if(i === 4 && j === 4){ // parque central
+    const cesped = new T.Mesh(new T.BoxGeometry(util - 2, 0.35, util - 2), new T.MeshStandardMaterial({map:texturaRuido('#4f8a3c'), roughness:1})); cesped.position.set(cx, 0.2, cz); cesped.receiveShadow = true; escena.add(cesped);
+    for(let a = 0; a < 14; a++) arbol(cx + (azar() - 0.5) * (util - 6), cz + (azar() - 0.5) * (util - 6));
+    continue;
+  }
+  const partes = azar() < 0.5 ? 1 : 2;
+  for(let k = 0; k < partes * partes; k++){
+    const w = util / partes - 3, x = cx - util / 2 + (k % partes + 0.5) * util / partes, z = cz - util / 2 + (Math.floor(k / partes) + 0.5) * util / partes;
+    const h = 8 + Math.floor(azar() * (partes === 1 ? 60 : 30));
+    const col = colores[Math.floor(azar() * colores.length)], tex = texturaFachada('#' + col.toString(16).padStart(6, '0'));
+    tex.repeat.set(Math.max(1, Math.round(w / 6)), Math.max(1, Math.round(h / 10)));
+    const ed = new T.Mesh(geoCaja, [tex, tex, null, null, tex, tex].map((m, i) => i === 2 || i === 3 ? new T.MeshStandardMaterial({color:0x50555e, roughness:0.9}) : new T.MeshStandardMaterial({map:m, roughness:0.7, metalness:0.05})));
+    ed.scale.set(w, h, w); ed.position.set(x, h / 2, z); ed.castShadow = true; ed.receiveShadow = true; escena.add(ed);
+    /* Cornisa en lo alto */
+    const cor = new T.Mesh(geoCaja, new T.MeshStandardMaterial({color:0x3a3f47, roughness:0.8})); cor.scale.set(w + 0.6, 0.6, w + 0.6); cor.position.set(x, h + 0.3, z); cor.castShadow = true; escena.add(cor);
+    solido.push({x0:x - w / 2, x1:x + w / 2, z0:z - w / 2, z1:z + w / 2});
+  }
+}
+const choca = (x, z, r) => solido.some(b => x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) || Math.abs(x) > mitad + 60 || Math.abs(z) > mitad + 60;
+
+/* ── Personaje y coche ── */
+const matPiel = new T.MeshStandardMaterial({color:0xe9bf9a, roughness:0.8}), matPantalon = new T.MeshStandardMaterial({color:0x2c3442, roughness:0.9});
+function hacerPersona(color){
+  const g = new T.Group(), ropa = new T.MeshStandardMaterial({color, roughness:0.75});
+  const torso = new T.Mesh(new T.CapsuleGeometry(0.36, 0.7, 4, 10), ropa); torso.position.y = 1.45; g.add(torso);
+  const cabeza = new T.Mesh(new T.SphereGeometry(0.3, 16, 12), matPiel); cabeza.position.y = 2.25; g.add(cabeza);
+  const pelo = new T.Mesh(new T.SphereGeometry(0.31, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({color:0x2b1d14})); pelo.position.y = 2.28; g.add(pelo);
+  const miembro = (geo, mat, x, y) => { const piv = new T.Group(); piv.position.set(x, y, 0); const m = new T.Mesh(geo, mat); m.position.y = -geo.parameters.height / 2; piv.add(m); g.add(piv); return piv; };
+  const pierna = new T.CapsuleGeometry(0.13, 0.75, 4, 8), brazo = new T.CapsuleGeometry(0.1, 0.65, 4, 8);
+  g.userData.partes = {pi:miembro(pierna, matPantalon, -0.17, 1.05), pd:miembro(pierna, matPantalon, 0.17, 1.05), bi:miembro(brazo, ropa, -0.5, 1.8), bd:miembro(brazo, ropa, 0.5, 1.8)};
+  g.traverse(o => { if(o.isMesh) o.castShadow = true; });
+  escena.add(g); return g;
+}
+function animarPaso(g, fase, fuerza){
+  const p = g.userData.partes; if(!p) return; const a = Math.sin(fase) * 0.7 * fuerza;
+  p.pi.rotation.x = a; p.pd.rotation.x = -a; p.bi.rotation.x = -a * 0.8; p.bd.rotation.x = a * 0.8;
+}
+const matCristal = new T.MeshStandardMaterial({color:0x1d2a38, metalness:0.9, roughness:0.08}), matGoma = new T.MeshStandardMaterial({color:0x151515, roughness:0.9});
+const matFaro = new T.MeshStandardMaterial({color:0xffffff, emissive:0xfff6d0, emissiveIntensity:1.4}), matPiloto = new T.MeshStandardMaterial({color:0xaa1111, emissive:0xff2222, emissiveIntensity:0.9});
+function hacerCoche(color){
+  const g = new T.Group(), pintura = new T.MeshStandardMaterial({color, metalness:0.55, roughness:0.28});
+  const caja = (w, h, d, m, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; };
+  caja(2.1, 0.55, 4.5, pintura, 0, 0.75, 0);                 // carrocería
+  caja(2.05, 0.25, 4.3, pintura, 0, 1.12, 0.05);             // cintura
+  caja(1.8, 0.62, 2.2, matCristal, 0, 1.55, -0.25);          // habitáculo acristalado
+  caja(1.7, 0.08, 1.9, pintura, 0, 1.9, -0.25);              // techo
+  caja(2.12, 0.18, 0.2, new T.MeshStandardMaterial({color:0x222222}), 0, 0.55, 2.27);   // paragolpes
+  caja(2.12, 0.18, 0.2, new T.MeshStandardMaterial({color:0x222222}), 0, 0.55, -2.27);
+  for(const x of [-0.7, 0.7]){ caja(0.45, 0.16, 0.05, matFaro, x, 0.88, 2.26); caja(0.45, 0.14, 0.05, matPiloto, x, 0.88, -2.26); }
+  const rueda = new T.CylinderGeometry(0.42, 0.42, 0.32, 18), llanta = new T.CylinderGeometry(0.25, 0.25, 0.34, 12), matLlanta = new T.MeshStandardMaterial({color:0xb8bcc4, metalness:0.9, roughness:0.3});
+  for(const [x, z] of [[-1.05, 1.45], [1.05, 1.45], [-1.05, -1.45], [1.05, -1.45]]){
+    const r = new T.Mesh(rueda, matGoma); r.rotation.z = Math.PI / 2; r.position.set(x, 0.42, z); r.castShadow = true; g.add(r);
+    const l = new T.Mesh(llanta, matLlanta); l.rotation.z = Math.PI / 2; l.position.set(x, 0.42, z); g.add(l);
+  }
+  escena.add(g); return g;
+}
+const jugador = {obj:hacerPersona(0x3d7bd9), x:-mitad + CELDA * 4 + CELDA / 2, z:-mitad + CELDA * 4, ang:0, enCoche:null};
+const coches = [];
+function nuevoCoche(x, z, ang, color, npc){ const c = {obj:hacerCoche(color), x, z, ang, vel:0, npc:!!npc, carril:0}; coches.push(c); return c; }
+const miCoche = nuevoCoche(jugador.x + 6, jugador.z, 0, 0xc0392b, false);
+/* Tráfico: coches que recorren las calles y giran en los cruces. */
+for(let i = 0; i < 18; i++){
+  const horizontal = i % 2 === 0, idx = 1 + Math.floor(azar() * (N - 1)), p = -mitad + idx * CELDA;
+  const t = -mitad + azar() * LADO, dir = azar() < 0.5 ? 1 : -1;
+  const c = nuevoCoche(horizontal ? t : p + 3 * dir, horizontal ? p + 3 * dir : t, horizontal ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI), colores[i % colores.length], true);
+  c.vel = 8 + azar() * 6;
+}
+const peatones = [];
+for(let i = 0; i < 30; i++){
+  const bi = Math.floor(azar() * N), bj = Math.floor(azar() * N), cx = -mitad + bi * CELDA + CELDA / 2, cz = -mitad + bj * CELDA + CELDA / 2, b = (CELDA - CALLE) / 2 - 0.6;
+  peatones.push({obj:hacerPersona(colores[i % colores.length]), cx, cz, b, t:azar() * 4 * b, v:1 + azar()});
+}
+
+/* ── Misiones ── */
+const marca = new T.Mesh(new T.CylinderGeometry(2.4, 2.4, 0.2, 24), new T.MeshBasicMaterial({color:0xf5d142, transparent:true, opacity:0.85}));
+escena.add(marca);
+const haz = new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 40, 8), new T.MeshBasicMaterial({color:0xf5d142, transparent:true, opacity:0.35})); escena.add(haz);
+let dinero = 0, misionN = 0, misionHasta = 0;
+function nuevaMision(){
+  const i = Math.floor(azar() * (N + 1)), j = Math.floor(azar() * N);
+  const x = -mitad + i * CELDA, z = -mitad + j * CELDA + CELDA / 2;
+  marca.position.set(x, 0.15, z); haz.position.set(x, 20, z);
+  misionN++; misionHasta = performance.now() + 90000;
+  document.getElementById('hudMision').textContent = 'Misión ' + misionN + ': llega al marcador amarillo antes de 90 s';
+}
+nuevaMision();
+function aviso(t, ms){ const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(aviso.r); aviso.r = setTimeout(() => a.style.display = 'none', ms || 2200); }
+
+/* ── Modo construir ── */
+const bloques = new Map();
+const PALETA = [0xe74c3c, 0xf1c40f, 0x2ecc71, 0x3498db, 0x9b59b6, 0xecf0f1, 0x34495e, 0xe67e22];
+let colorBloque = PALETA[0], modo = 'ciudad';
+const geoBloque = new T.BoxGeometry(1, 1, 1);
+const zonaObra = {x:-mitad + CELDA * 4 + CELDA / 2, z:-mitad + CELDA * 4 + CELDA / 2};
+function ponerBloque(x, y, z, color){
+  const k = x + ',' + y + ',' + z; if(bloques.has(k)) return false;
+  const m = new T.Mesh(geoBloque, new T.MeshLambertMaterial({color})); m.position.set(x + 0.5, y + 0.5, z + 0.5); m.userData.k = k;
+  escena.add(m); bloques.set(k, {m, color}); return true;
+}
+function quitarBloque(k){ const b = bloques.get(k); if(!b) return false; escena.remove(b.m); bloques.delete(k); return true; }
+const pal = document.getElementById('paleta');
+PALETA.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = '#' + c.toString(16).padStart(6, '0'); b.setAttribute('aria-label', 'Color ' + (i + 1)); if(!i) b.classList.add('on'); b.onclick = () => { colorBloque = c; pal.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }; pal.appendChild(b); });
+
+/* ── Controles ── */
+const teclas = new Set();
+addEventListener('keydown', e => {
+  teclas.add(e.code);
+  if(e.code === 'KeyE' && modo === 'ciudad') entrarSalir();
+  for(const f of alTeclas.get(e.code) || []) try{ f(); }catch(err){ errorPieza(err); }
+});
+addEventListener('keyup', e => teclas.delete(e.code));
+let yaw = 0, pitch = -0.15;
+render.domElement.addEventListener('click', () => { if(modo === 'construir' && document.pointerLockElement !== render.domElement) render.domElement.requestPointerLock?.(); });
+addEventListener('mousemove', e => { if(document.pointerLockElement === render.domElement){ yaw -= e.movementX * 0.0025; pitch = Math.max(-1.4, Math.min(1.2, pitch - e.movementY * 0.0025)); } });
+const ray = new T.Raycaster();
+render.domElement.addEventListener('mousedown', e => {
+  if(modo !== 'construir' || document.pointerLockElement !== render.domElement) return;
+  ray.setFromCamera(new T.Vector2(0, 0), camara);
+  const hits = ray.intersectObjects([...[...bloques.values()].map(b => b.m), suelo], false);
+  if(!hits.length) return;
+  const h = hits[0];
+  if(e.button === 2 && h.object.userData.k){ const k = h.object.userData.k; if(enRed && hayServidor()){ enviarRed('mundos-bloque-pide', {id:yo.id, k, color:null}); return; } if(quitarBloque(k)) enviarRed('mundos-bloque', {id:yo.id, k, color:null}); return; }
+  if(e.button === 0){
+    const p = h.point.clone().add(h.face.normal.clone().multiplyScalar(0.5));
+    const bx = Math.floor(p.x), by = Math.max(0, Math.floor(p.y)), bz = Math.floor(p.z);
+    if(enRed && hayServidor()){ enviarRed('mundos-bloque-pide', {id:yo.id, k:bx + ',' + by + ',' + bz, color:colorBloque}); return; }
+    if(ponerBloque(bx, by, bz, colorBloque)) enviarRed('mundos-bloque', {id:yo.id, k:bx + ',' + by + ',' + bz, color:colorBloque});
+  }
+});
+addEventListener('contextmenu', e => { if(modo === 'construir') e.preventDefault(); });
+function entrarSalir(){
+  if(jugador.enCoche){ const c = jugador.enCoche; jugador.enCoche = null; jugador.x = c.x + Math.cos(c.ang) * 2.5; jugador.z = c.z - Math.sin(c.ang) * 2.5; jugador.obj.visible = true; c.vel = 0; aviso('Has bajado del coche'); return; }
+  const c = coches.find(c => Math.hypot(c.x - jugador.x, c.z - jugador.z) < 4.5);
+  if(!c){ aviso('Acércate a un coche y pulsa E'); return; }
+  if(c.npc){ c.npc = false; c.vel = 0; aviso('Has tomado prestado un coche'); }
+  jugador.enCoche = c; jugador.obj.visible = false;
+}
+function ponerModo(m){
+  modo = m;
+  document.getElementById('bCiudad').classList.toggle('on', m === 'ciudad');
+  document.getElementById('bConstruir').classList.toggle('on', m === 'construir');
+  document.getElementById('hudModo').textContent = m === 'ciudad' ? 'Ciudad abierta' : 'Construir';
+  document.getElementById('mira').style.display = m === 'construir' ? 'block' : 'none';
+  pal.style.display = m === 'construir' ? 'flex' : 'none';
+  document.getElementById('ayuda').innerHTML = m === 'ciudad'
+    ? '<b>Ciudad</b> · W / S: avanzar o retroceder · A / D: girar · Mayús: correr · E: subir o bajar del coche · Espacio: freno'
+    : '<b>Construir</b> · haz clic en la vista para mirar con el ratón · W A S D: moverte · Espacio / Mayús: subir / bajar · clic: poner bloque · clic derecho: quitar · elige color abajo';
+  if(m === 'construir'){ if(jugador.enCoche) entrarSalir(); vuelo.set(zonaObra.x, 6, zonaObra.z + 14); yaw = 0; pitch = -0.3; }
+  else document.exitPointerLock?.();
+}
+const vuelo = new T.Vector3();
+document.getElementById('bCiudad').onclick = () => ponerModo('ciudad');
+document.getElementById('bConstruir').onclick = () => ponerModo('construir');
+document.getElementById('bGuardar').onclick = () => {
+  const datos = {formato:'mdv-mundo-1', creado:new Date().toISOString(), bloques:[...bloques.entries()].map(([k, b]) => [k, b.color]), dinero};
+  parent.postMessage({tipo:'mundos-guardar', datos}, '*');
+  aviso('Mundo enviado a Mar de Vidrio para guardarlo en «ver»');
+};
+document.getElementById('bPiezas').onclick = () => parent.postMessage({tipo:'mundos-pedir-piezas'}, '*');
+
+/* ── API de PIEZAS (scripts que crea la IA) ── */
+const alTeclas = new Map(), cadaFrame = [];
+function errorPieza(e){ aviso('Pieza con error: ' + (e && e.message || e), 4000); parent.postMessage({tipo:'mundos-error', error:String(e && e.message || e)}, '*'); }
+const mundo = Object.freeze({
+  version:1,
+  aviso:(t, ms) => aviso(String(t), ms),
+  bloque:(x, y, z, color) => ponerBloque(Math.floor(x), Math.floor(y), Math.floor(z), color ?? colorBloque),
+  quitarBloque:(x, y, z) => quitarBloque(Math.floor(x) + ',' + Math.floor(y) + ',' + Math.floor(z)),
+  coche:(x, z, color, conTrafico) => { const c = nuevoCoche(x, z, 0, color ?? 0x27ae60, !!conTrafico); if(conTrafico) c.vel = 10; return {mover:(nx, nz) => { c.x = nx; c.z = nz; }}; },
+  persona:(x, z, color) => { const p = hacerPersona(color ?? 0x8e44ad); p.position.set(x, 0, z); return {mover:(nx, nz) => p.position.set(nx, 0, nz)}; },
+  caja:(x, y, z, ancho, alto, fondo, color, conChoque) => { const m = new T.Mesh(geoCaja, new T.MeshLambertMaterial({color:color ?? 0x95a5a6})); m.scale.set(ancho, alto, fondo); m.position.set(x, y + alto / 2, z); escena.add(m); if(conChoque) solido.push({x0:x - ancho / 2, x1:x + ancho / 2, z0:z - fondo / 2, z1:z + fondo / 2}); },
+  alPulsar:(tecla, fn) => { const k = /^[a-z]$/i.test(tecla) ? 'Key' + tecla.toUpperCase() : tecla; if(!alTeclas.has(k)) alTeclas.set(k, []); alTeclas.get(k).push(fn); },
+  cadaFotograma:fn => cadaFrame.push(fn),
+  jugador:() => ({x:jugador.enCoche ? jugador.enCoche.x : jugador.x, z:jugador.enCoche ? jugador.enCoche.z : jugador.z, enCoche:!!jugador.enCoche}),
+  teletransportar:(x, z) => { const c = jugador.enCoche; if(c){ c.x = x; c.z = z; c.vel = 0; } else { jugador.x = x; jugador.z = z; } },
+  dinero:n => { dinero += Number(n) || 0; return dinero; },
+  mision:(texto, x, z, premio) => { marca.position.set(x, 0.15, z); haz.position.set(x, 20, z); misionHasta = performance.now() + 120000; misionPremio = Number(premio) || 100; document.getElementById('hudMision').textContent = String(texto); },
+  modo:m => ponerModo(m === 'construir' ? 'construir' : 'ciudad'),
+  cielo:color => { escena.background = new T.Color(color); escena.fog.color = new T.Color(color); },
+  THREE:T
+});
+let misionPremio = 100;
+const piezasCargadas = [];
+function cargarPieza(nombre, codigo){
+  try{ new Function('mundo', '"use strict";\n' + String(codigo))(mundo); piezasCargadas.push(nombre); aviso('Pieza cargada: ' + nombre); return true; }
+  catch(e){ errorPieza(e); return false; }
+}
+addEventListener('message', e => {
+  const d = e.data || {};
+  if(d.tipo === 'mundos-piezas' && Array.isArray(d.piezas)){ for(const p of d.piezas) cargarPieza(p.nombre, p.codigo); parent.postMessage({tipo:'mundos-piezas-ok', cargadas:piezasCargadas.slice()}, '*'); }
+  if(d.tipo === 'mundos-cargar' && d.datos && d.datos.formato === 'mdv-mundo-1'){ for(const [k, c] of d.datos.bloques || []){ const [x, y, z] = k.split(',').map(Number); ponerBloque(x, y, z, c); } aviso('Mundo cargado: ' + (d.datos.bloques || []).length + ' bloques'); }
+});
+/* ═══ MULTIJUGADOR · sala P2P cifrada de punta a punta (Redes → P2P) ═══
+   El juego no conoce la clave: manda sus mensajes a la casa (mdv:p2p:send) y la casa los cifra y reparte.
+   Se comparte: posición, coche y nombre de cada jugador, y los bloques que se ponen o quitan. */
+const COLORES_JUGADOR = [0x3d7bd9, 0xe67e22, 0x27ae60, 0x8e44ad, 0xc0392b, 0x16a085, 0xd35400, 0x2c3e50];
+const yo = {id:(crypto.randomUUID ? crypto.randomUUID() : String(Math.random())).slice(0, 12), nombre:'Jugador', color:COLORES_JUGADOR[Math.floor(Math.random() * COLORES_JUGADOR.length)]};
+/* Cada jugador con su color y saliendo en un sitio un poco distinto (para no aparecer uno encima de otro). */
+jugador.obj.traverse(o => { if(o.isMesh && o.material && o.material !== matPiel && o.material !== matPantalon && o.parent === jugador.obj) o.material = new T.MeshStandardMaterial({color:yo.color, roughness:0.75}); });
+jugador.x += (Math.random() - 0.5) * 8;
+const otros = new Map();   // id → {obj, coche, etiqueta, visto}
+let enRed = false, ultimoEnvio = 0, servidorVisto = 0, soyServidor = false;
+/* ¿Hay un servidor del Nexo en la sala? (lo dice su «nexo:hola» cada 2 s) */
+const hayServidor = () => performance.now() - servidorVisto < 6000;
+function etiqueta(texto){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(11,14,20,.85)'; g.fillRect(0, 8, 256, 48); g.fillStyle = '#fff'; g.font = '600 30px system-ui'; g.textAlign = 'center'; g.fillText(String(texto).slice(0, 16), 128, 43);
+  const sp = new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c), depthTest:false})); sp.scale.set(3.2, 0.8, 1); escena.add(sp); return sp;
+}
+function enviarRed(canal, datos){ if(enRed) parent.postMessage({type:'mdv:p2p:send', channel:canal, data:datos}, '*'); }
+function recibirJugador(d){
+  if(!d || d.id === yo.id || typeof d.x !== 'number') return;
+  let o = otros.get(d.id);
+  if(!o){ o = {obj:hacerPersona(d.color ?? 0xe67e22), coche:hacerCoche(d.cocheColor ?? 0x8e44ad), etiqueta:etiqueta(d.nombre || 'Amigo'), x:d.x, z:d.z, ang:d.ang}; otros.set(d.id, o); aviso((d.nombre || 'Un amigo') + ' ha entrado en el mundo'); }
+  Object.assign(o, {tx:d.x, tz:d.z, tang:d.ang, enCoche:!!d.enCoche, anda:!!d.anda, visto:performance.now(), nombre:d.nombre});
+}
+function moverOtros(dt){
+  const ahora = performance.now();
+  for(const [id, o] of otros){
+    if(ahora - o.visto > 6000){ escena.remove(o.obj); escena.remove(o.coche); escena.remove(o.etiqueta); otros.delete(id); aviso((o.nombre || 'Un amigo') + ' ha salido'); continue; }
+    o.x += (o.tx - o.x) * Math.min(1, dt * 10); o.z += (o.tz - o.z) * Math.min(1, dt * 10); o.ang = o.tang;
+    o.obj.visible = !o.enCoche; o.coche.visible = o.enCoche;
+    o.obj.position.set(o.x, 0.2, o.z); o.obj.rotation.y = o.ang; o.coche.position.set(o.x, 0, o.z); o.coche.rotation.y = o.ang;
+    o.fase = (o.fase || 0) + dt * 8 * (o.anda ? 1 : 0); animarPaso(o.obj, o.fase, o.anda ? 1 : 0);
+    o.etiqueta.position.set(o.x, o.enCoche ? 3.2 : 3.1, o.z);
+  }
+  if(enRed && ahora - ultimoEnvio > 100){
+    ultimoEnvio = ahora; const c = jugador.enCoche;
+    enviarRed('mundos', {id:yo.id, nombre:yo.nombre, color:yo.color, cocheColor:c ? 0xc0392b : undefined, x:c ? c.x : jugador.x, z:c ? c.z : jugador.z, ang:c ? c.ang : jugador.ang, enCoche:!!c, anda:teclas.has('KeyW') || teclas.has('KeyS')});
+  }
+  document.getElementById('hudRed').textContent = enRed ? 'Multijugador: ' + (otros.size + 1) + ' en el mundo · ' + (hayServidor() ? (soyServidor ? 'TÚ eres el servidor del Nexo' : 'servidor del Nexo') + ' · sala cifrada' : 'sala P2P cifrada') : 'Multijugador: entra en una sala P2P (Redes → P2P) con tus amigos';
+}
+addEventListener('message', e => {
+  const d = e.data || {};
+  if(d.type === 'mdv:p2p:recv'){
+    if(d.channel === 'mundos') recibirJugador(d.data);
+    if(d.channel === 'nexo:hola' && d.data && d.data.servidor) servidorVisto = performance.now();
+    if(d.channel === 'nexo:adios'){ servidorVisto = 0; aviso('El servidor del Nexo se ha apagado: seguís por P2P'); }
+    if(d.channel === 'nexo:mundo' && d.data && d.data.para === yo.id){ for(const [k, c] of d.data.bloques || []){ const [x, y, z] = String(k).split(',').map(Number); ponerBloque(x, y, z, c); } if(d.data.mision && typeof d.data.mision.n === 'number') equipo = Object.assign({}, d.data.mision); aviso('El servidor del Nexo te ha puesto al día: ' + (d.data.bloques || []).length + ' bloques'); }
+    if(d.channel === 'nexo:fuera' && d.data){ if(d.data.id === yo.id){ enRed = false; aviso('El servidor del Nexo te ha apartado: ' + (d.data.motivo || ''), 5000); } else { const o = otros.get(d.data.id); if(o){ escena.remove(o.obj); escena.remove(o.coche); escena.remove(o.etiqueta); otros.delete(d.data.id); } } }
+    if(d.channel === 'nexo:lleno' && d.data && d.data.id === yo.id){ enRed = false; aviso('La sala del servidor del Nexo está llena (' + d.data.jugadores + ' jugadores)', 5000); }
+    if(d.channel === 'mundos-bloque' && d.data && d.data.id !== yo.id){ const [x, y, z] = String(d.data.k).split(',').map(Number); if(d.data.color == null) quitarBloque(d.data.k); else ponerBloque(x, y, z, d.data.color); }
+  }
+  if(d.tipo === 'mundos-red'){ enRed = !!d.conectado; soyServidor = !!d.servidor; if(soyServidor) servidorVisto = performance.now(); if(d.nombre) yo.nombre = String(d.nombre).slice(0, 24); }
+});
+/* ═══ MISIONES EN EQUIPO ═══
+   Con amigos en la sala, las misiones son del equipo. Las decide el «líder» (el jugador con el id más
+   pequeño de los que están): así todos ven el mismo marcador sin un servidor. Dos tipos:
+   - «llegar»: el primero que llegue gana la misión para el equipo.
+   - «reunión»: hay que estar TODOS a la vez en el marcador (premio grande).
+   El dinero del equipo se suma para todos. Si el líder se va, el siguiente toma el relevo solo. */
+let equipo = {n:0, tipo:'llegar', x:0, z:0, premio:0, hasta:0, dinero:0}, ultimaMisionVista = 0;
+const enEquipo = () => enRed && otros.size > 0;
+const soyLider = () => hayServidor() ? soyServidor : [...otros.keys(), yo.id].sort()[0] === yo.id;
+function mostrarMisionEquipo(){
+  marca.position.set(equipo.x, 0.15, equipo.z); haz.position.set(equipo.x, 20, equipo.z);
+  const faltan = Math.max(0, Math.round((equipo.hasta - Date.now()) / 1000));
+  document.getElementById('hudMision').textContent = 'Misión de equipo ' + equipo.n + ' · ' + (equipo.tipo === 'reunion' ? 'REUNIÓN: id TODOS al marcador' : 'el primero que llegue al marcador') + ' · ' + faltan + ' s · premio ' + equipo.premio;
+}
+function nuevaMisionEquipo(){
+  const i = Math.floor(Math.random() * (N + 1)), j = Math.floor(Math.random() * N), reunion = Math.random() < 0.35;
+  equipo = {n:Math.floor(equipo.n) + 1, tipo:reunion ? 'reunion' : 'llegar', x:-mitad + i * CELDA, z:-mitad + j * CELDA + CELDA / 2, premio:reunion ? 500 : 200, hasta:Date.now() + (reunion ? 150000 : 90000), dinero:equipo.dinero};
+  enviarRed('mundos-mision', equipo); if(soyServidor) enviarRed('mundos-mision-oficial', {id:yo.id, mision:equipo}); mostrarMisionEquipo();
+}
+function cumplirEquipo(n, premio, quien){
+  if(n !== equipo.n) return;
+  equipo.dinero += premio; dinero += premio;
+  aviso('¡Misión de equipo cumplida' + (quien ? ' por ' + quien : '') + '! +' + premio + ' para todos');
+  equipo.n += 0.5;            // cerrada: espera la siguiente del líder
+}
+function pasoEquipo(px, pz){
+  if(soyLider()){
+    if(!equipo.n || equipo.n % 1 !== 0 || Date.now() > equipo.hasta){ if(equipo.n && equipo.n % 1 === 0) aviso('Se acabó el tiempo de la misión de equipo'); nuevaMisionEquipo(); return; }
+    const dentro = (x, z) => Math.hypot(x - equipo.x, z - equipo.z) < 4;
+    const todos = [{x:px, z:pz, nombre:yo.nombre}, ...[...otros.values()].map(o => ({x:o.x, z:o.z, nombre:o.nombre}))];
+    const ok = equipo.tipo === 'reunion' ? todos.every(t => dentro(t.x, t.z)) : todos.find(t => dentro(t.x, t.z));
+    if(ok){ const quien = equipo.tipo === 'reunion' ? 'todo el equipo' : ok.nombre; enviarRed('mundos-mision-hecha', {n:equipo.n, premio:equipo.premio, quien}); cumplirEquipo(equipo.n, equipo.premio, quien); }
+    else if(performance.now() - ultimaMisionVista > 2000){ ultimaMisionVista = performance.now(); enviarRed('mundos-mision', equipo); }
+  }
+  if(equipo.n % 1 === 0) mostrarMisionEquipo();
+}
+addEventListener('message', e => {
+  const d = e.data || {};
+  if(d.type !== 'mdv:p2p:recv') return;
+  if(d.channel === 'mundos-mision' && d.data && typeof d.data.n === 'number' && !soyLider()){
+    if(d.data.n > equipo.n || (d.data.n === equipo.n && equipo.n % 1 === 0)){ const nueva = d.data.n !== equipo.n; equipo = Object.assign({}, d.data); if(nueva) aviso('Nueva misión de equipo: ' + (equipo.tipo === 'reunion' ? '¡reuníos todos en el marcador!' : 'llegad al marcador')); }
+  }
+  if(d.channel === 'mundos-mision-hecha' && d.data && !soyLider()) cumplirEquipo(d.data.n, Number(d.data.premio) || 0, d.data.quien);
+  if(d.channel === 'mundos-choque' && d.data && d.data.a === yo.id && jugador.enCoche){ jugador.enCoche.vel *= -0.4; aviso('¡Te han chocado!', 900); }
+});
+/* Foto del juego para publicarla en el Muro (la pide la casa). */
+addEventListener('message', e => {
+  if((e.data || {}).tipo !== 'mundos-foto') return;
+  render.render(escena, camara);
+  parent.postMessage({tipo:'mundos-foto-lista', foto:render.domElement.toDataURL('image/jpeg', 0.85), dinero, equipo:enEquipo() ? otros.size + 1 : 1}, '*');
+});
+globalThis.__mundos = {mundo, estado:() => ({modo, dinero, misionN, enCoche:!!jugador.enCoche, vel:jugador.enCoche ? Math.round(Math.abs(jugador.enCoche.vel) * 3.6) : 0, x:jugador.x, z:jugador.z, bloques:bloques.size, coches:coches.length, piezas:piezasCargadas.slice(), enRed, otros:otros.size, yo:yo.id, servidor:hayServidor(), soyServidor, equipo:Object.assign({}, equipo), lider:enEquipo() ? soyLider() : null}), entrarSalir, ponerModo, cargarPieza};
+
+/* ── Minimapa ── */
+const mapa = document.getElementById('mapa').getContext('2d');
+function pintarMapa(px, pz){
+  const s = 170 / (LADO + 60); mapa.fillStyle = '#0b0e14'; mapa.fillRect(0, 0, 170, 170);
+  mapa.fillStyle = '#556'; for(const b of solido) mapa.fillRect((b.x0 + mitad + 30) * s, (b.z0 + mitad + 30) * s, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s);
+  mapa.fillStyle = '#f5d142'; mapa.beginPath(); mapa.arc((marca.position.x + mitad + 30) * s, (marca.position.z + mitad + 30) * s, 4, 0, 7); mapa.fill();
+  mapa.fillStyle = '#3d7bd9'; mapa.beginPath(); mapa.arc((px + mitad + 30) * s, (pz + mitad + 30) * s, 4, 0, 7); mapa.fill();
+}
+
+/* ── Bucle ── */
+let antes = performance.now();
+function paso(dt){
+  if(modo === 'ciudad'){
+    const c = jugador.enCoche;
+    if(c){
+      const acel = teclas.has('KeyW') ? 14 : teclas.has('KeyS') ? -10 : 0, freno = teclas.has('Space');
+      c.vel += acel * dt; c.vel *= freno ? 0.9 : 0.985; c.vel = Math.max(-12, Math.min(42, c.vel));
+      if(Math.abs(c.vel) > 0.5) c.ang += (teclas.has('KeyA') ? 1 : teclas.has('KeyD') ? -1 : 0) * dt * 1.8 * Math.sign(c.vel);
+      const nx = c.x + Math.sin(c.ang) * c.vel * dt, nz = c.z + Math.cos(c.ang) * c.vel * dt;
+      const amigo = [...otros.values()].find(o => o.enCoche && Math.hypot(o.x - nx, o.z - nz) < 3.4);
+      if(amigo){ c.vel *= -0.4; const a = Math.atan2(c.x - amigo.x, c.z - amigo.z); c.x += Math.sin(a) * 0.6; c.z += Math.cos(a) * 0.6; aviso('¡Choque con ' + (amigo.nombre || 'un amigo') + '!', 900); enviarRed('mundos-choque', {id:yo.id, a:amigo.id}); }
+      else if(!choca(nx, nz, 1.6)){ c.x = nx; c.z = nz; } else { c.vel *= -0.3; aviso('¡Choque!', 800); }
+    }else{
+      /* A pie como el coche: A/D giran, W/S avanzan o retroceden (Mayús: correr). */
+      jugador.ang += ((teclas.has('KeyA') ? 1 : 0) - (teclas.has('KeyD') ? 1 : 0)) * dt * 2.6;
+      const dz = (teclas.has('KeyW') ? 1 : 0) - (teclas.has('KeyS') ? 0.6 : 0), v = (teclas.has('ShiftLeft') ? 11 : 6) * dt * dz;
+      if(dz){ const nx = jugador.x + Math.sin(jugador.ang) * v, nz = jugador.z + Math.cos(jugador.ang) * v; if(!choca(nx, nz, 0.5)){ jugador.x = nx; jugador.z = nz; } }
+    }
+    for(const k of coches){
+      if(!k.npc) continue;
+      const nx = k.x + Math.sin(k.ang) * k.vel * dt, nz = k.z + Math.cos(k.ang) * k.vel * dt;
+      const cerca = Math.hypot(nx - (c ? c.x : jugador.x), nz - (c ? c.z : jugador.z)) < 4;
+      if(!cerca && !choca(nx, nz, 1.4)){ k.x = nx; k.z = nz; } else if(!cerca) k.ang += Math.PI / 2;
+      if(Math.abs(k.x) > mitad + 20 || Math.abs(k.z) > mitad + 20) k.ang += Math.PI;
+    }
+    for(const p of peatones){ p.t = (p.t + p.v * dt) % (8 * p.b); const t = p.t, b = p.b, s = t % (2 * b) - b, lado = Math.floor(t / (2 * b)); const [ox, oz] = [[s, -b], [b, s], [-s, b], [-b, -s]][lado]; p.obj.position.set(p.cx + ox, 0.2, p.cz + oz); p.obj.rotation.y = [Math.PI / 2, 0, -Math.PI / 2, Math.PI][lado]; animarPaso(p.obj, p.t * 3, 1); }
+    const px = c ? c.x : jugador.x, pz = c ? c.z : jugador.z;
+    if(enEquipo()) pasoEquipo(px, pz);
+    else{
+      if(Math.hypot(px - marca.position.x, pz - marca.position.z) < 3){ dinero += misionPremio; aviso('¡Misión cumplida! +' + misionPremio); misionPremio = 100; nuevaMision(); }
+      if(performance.now() > misionHasta){ aviso('Se acabó el tiempo: nueva misión'); nuevaMision(); }
+    }
+    jugador.obj.position.set(jugador.x, 0.2, jugador.z); jugador.obj.rotation.y = jugador.ang;
+    if(!c){ const anda = teclas.has('KeyW') || teclas.has('KeyS'); jugador.fase = (jugador.fase || 0) + dt * (teclas.has('ShiftLeft') ? 12 : 8) * (anda ? 1 : 0); animarPaso(jugador.obj, jugador.fase, anda ? 1 : 0); }
+    sol.position.set(px + 80, 140, pz + 60); sol.target.position.set(px, 0, pz);
+    const ang = c ? c.ang : jugador.ang, dist = c ? 11 : 7, alto = c ? 5 : 4;
+    camara.position.lerp(new T.Vector3(px - Math.sin(ang) * dist, alto, pz - Math.cos(ang) * dist), 0.12);
+    camara.lookAt(px, 1.5, pz);
+    pintarMapa(px, pz);
+    document.getElementById('hudDatos').textContent = 'Dinero: ' + dinero + ' · ' + (c ? 'Velocidad: ' + Math.round(Math.abs(c.vel) * 3.6) + ' km/h' : 'A pie (E para subir al coche)');
+  }else{
+    const v = 10 * dt, fwd = new T.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), der = new T.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    if(teclas.has('KeyW')) vuelo.addScaledVector(fwd, v); if(teclas.has('KeyS')) vuelo.addScaledVector(fwd, -v);
+    if(teclas.has('KeyD')) vuelo.addScaledVector(der, v); if(teclas.has('KeyA')) vuelo.addScaledVector(der, -v);
+    if(teclas.has('Space')) vuelo.y += v; if(teclas.has('ShiftLeft')) vuelo.y = Math.max(1, vuelo.y - v);
+    camara.position.copy(vuelo); camara.rotation.set(pitch, yaw, 0, 'YXZ');
+    pintarMapa(vuelo.x, vuelo.z);
+    document.getElementById('hudDatos').textContent = 'Bloques: ' + bloques.size;
+  }
+  for(const k of coches){ k.obj.position.set(k.x, 0, k.z); k.obj.rotation.y = k.ang; }
+  for(const f of cadaFrame) try{ f(dt); }catch(e){ errorPieza(e); cadaFrame.splice(cadaFrame.indexOf(f), 1); }
+  moverOtros(dt);
+}
+function bucle(t){ const dt = Math.min(0.05, (t - antes) / 1000); antes = t; paso(dt); render.render(escena, camara); requestAnimationFrame(bucle); }
+ponerModo('ciudad');
+requestAnimationFrame(bucle);
+parent.postMessage({tipo:'mundos-listo'}, '*');
+</script>
+</body>
+</html>

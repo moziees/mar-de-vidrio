@@ -1,0 +1,23 @@
+// La clase de Mar de Vidrio: la IA lee las normas del autor y la clase antes de contestar; el encargo limita dónde escribe.
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+const root=path.resolve(__dirname,'..'),t=p=>fs.readFileSync(path.join(root,p),'utf8');
+const ctx={sessionStorage:{getItem:()=>null,setItem(){}},setTimeout(){},MDV_DEFAULT_RULES:'# Reglas\n\nNO SE ESTROPEA EL TRABAJO DE UNA VIDA.\n',dichos:[]};
+ctx.mdvDiceLocal=x=>ctx.dichos.push(x);ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(t('fuentes/workspace/clase.js')+';this.E=()=>mdvEncargo;',ctx);
+const p0=ctx.mdvClasePrompt();assert(/CONTROL TOTAL es del usuario/.test(p0)&&/DOBLE confirmación/.test(p0)&&/NO SE ESTROPEA EL TRABAJO DE UNA VIDA/.test(p0),'la IA lee la clase y las normas del autor');
+assert(p0.indexOf('La clase de Mar de Vidrio')<p0.indexOf('NO SE ESTROPEA'),'la clase va delante');
+assert(ctx.mdvChatEncargo('encargo: arreglar la voz | archivos: fuentes/voz/, PubliForge/src/engine/exporters.ts'));
+assert.deepEqual(Array.from(ctx.E().rutas),['fuentes/voz/','PubliForge/src/engine/exporters.ts']);
+assert(/ENCARGO ACTUAL: arreglar la voz/.test(ctx.mdvClasePrompt())&&/PARTE DE CLASE/.test(ctx.mdvClasePrompt()),'el encargo va en lo que lee la IA');
+assert(ctx.mdvEncargoPermite('fuentes/voz/voces.js')&&ctx.mdvEncargoPermite('PubliForge/src/engine/exporters.ts'),'dentro del encargo se puede');
+assert(!ctx.mdvEncargoPermite('fuentes/voz2/x.js')&&!ctx.mdvEncargoPermite('fuentes/oraculo/oraculo.js'),'fuera del encargo no');
+assert.equal(ctx.mdvEncargoFuera('fuentes/oraculo/oraculo.js').code,'MDV_FUERA_ENCARGO');
+assert(!/stopChat/.test(t('fuentes/workspace/clase.js')),'salirse NO para el encargo: solo bloquea esa escritura');
+assert(/hasta COMPLETAR el encargo/.test(ctx.mdvClasePrompt()),'la IA sabe que tiene que completar el encargo');
+assert(ctx.mdvChatEncargo('fin del encargo')&&ctx.E()===null,'el encargo se cierra');
+assert(!ctx.mdvChatEncargo('hola'),'no se come otras frases');
+assert(/mdvClasePrompt\(\)/.test(t('fuentes/workspace/agente.js')),'wsSystemPrompt da las normas a la IA');
+assert(/mdvEncargoPermite\(path\)\)throw mdvEncargoFuera\(path\)/.test(t('fuentes/workspace/archivos.js')),'escribir fuera del encargo se para');
+assert(/mdvChatEncargo\(text\)/.test(t('fuentes/memoria/chats.js')),'la orden «encargo:» está en el chat');
+assert(!/## La clase de Mar de Vidrio/.test(t('.mdv.rules')),'.mdv.rules del autor no se toca: la clase va aparte');
+assert(ctx.mdvClasePrompt().length<4200,'cabe en modelos pequeños');
+console.log('CLASE_OK');

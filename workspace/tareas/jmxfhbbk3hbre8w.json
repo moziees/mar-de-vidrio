@@ -1,0 +1,23 @@
+{
+  "id": "jmxfhbbk3hbre8w",
+  "objetivo": "TRABAJA",
+  "estado": "activo",
+  "revisionManual": false,
+  "aprobado": false,
+  "aprobadoEn": 0,
+  "actualizado": "2026-12-12T12:16:43.317Z",
+  "plan": [
+    {
+      "n": 1,
+      "texto": "TRABAJA",
+      "estado": "hecho"
+    }
+  ],
+  "archivos": [
+    "Mar_de_Vidrio/Mar_de_Vidrio.html",
+    "pruebas/verificar_limpieza_forjas.cjs",
+    ".mdv-tests.json",
+    "pruebas/verificar_limpieza_forjas.py"
+  ],
+  "resumen": "Limpieza de forjas en Mar_de_Vidrio.html cerrada y verificada (0 cargas, 0 referencias, CSS retirado, #sec-forjas desactivada, 38/38 scripts, 377.034 bytes, pruebas:proyecto PASS con HTML en testedFiles). El aviso sobre verificar_limpieza_forjas.py es caché: list:pruebas solo muestra el .cjs. Pendiente solo bajo orden explícita: borrado de Mar_de_Vidrio/forjas/ y ABRIR_FORJAS_PC.*"
+}

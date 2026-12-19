@@ -1,0 +1,21 @@
+{
+  "id": "jmxke8yjpajicq8",
+  "objetivo": "trabaja ya",
+  "estado": "activo",
+  "revisionManual": false,
+  "aprobado": false,
+  "aprobadoEn": 0,
+  "actualizado": "2026-12-12T12:50:16.760Z",
+  "plan": [
+    {
+      "n": 1,
+      "texto": "Restaurar forjas en Mar_de_Vidrio.html: forjaBar, motorForjaBar, cargas de scripts y #sec-forjas operativa. Verificado 387713 bytes y pruebas:proyecto PASS.",
+      "estado": "hecho"
+    }
+  ],
+  "archivos": [
+    "pruebas/verificar_limpieza_forjas.cjs",
+    "Mar_de_Vidrio/Mar_de_Vidrio.html"
+  ],
+  "resumen": "Carga diferida aplicada a las 18 cargas de forjas en Mar_de_Vidrio/Mar_de_Vidrio.html (387.821 bytes), conservando forjaBar, motorForjaBar y #sec-forjas activa. pruebas:proyecto PASS con el HTML en testedFiles. Sin código pendiente de pruebas. El aviso de recibo persistente apunta a pruebas/verificar_limpieza_forjas.py, eliminado e inexistente (comprobado por lectura directa, listado y búsqueda). Límite real: tiempo de carga e interacción en navegador no medibles en este entorno."
+}

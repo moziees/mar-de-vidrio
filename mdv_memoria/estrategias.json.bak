@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "updated": "2026-12-12T12:33:49.242Z",
+  "strategies": [
+    {
+      "version": 1,
+      "id": "strat_f6ae6492",
+      "goal": "TRABAJA",
+      "tags": [
+        "plan",
+        "memoria"
+      ],
+      "required": [
+        "plan",
+        "memoria"
+      ],
+      "missing": [],
+      "capabilities": [
+        "integrator.write",
+        "memory.persist",
+        "plan.live",
+        "repowiki.graph",
+        "supervisor.verify",
+        "workspace.read"
+      ],
+      "phases": [
+        {
+          "name": "entender",
+          "capabilities": [
+            "plan.live",
+            "repowiki.graph",
+            "workspace.read"
+          ]
+        },
+        {
+          "name": "construir",
+          "capabilities": [
+            "integrator.write"
+          ]
+        },
+        {
+          "name": "verificar",
+          "capabilities": [
+            "supervisor.verify"
+          ]
+        },
+        {
+          "name": "aprender",
+          "capabilities": [
+            "memory.persist"
+          ]
+        }
+      ],
+      "source": "composed",
+      "createdAt": 1796859809517,
+      "updatedAt": 1797078829242,
+      "stats": {
+        "runs": 127,
+        "ok": 127,
+        "fail": 0,
+        "totalMs": 1112,
+        "progress": 0.6,
+        "lastEvidence": "Escritura validada por supervisor: pruebas/verificar_limpieza_forjas.cjs"
+      },
+      "lastAt": 1797078829242,
+      "status": "learned"
+    }
+  ]
+}

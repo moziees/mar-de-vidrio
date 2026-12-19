@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert'),path=require('path');
+const root=path.join(__dirname,'..');
+const mesa=fs.readFileSync(path.join(root,'fuentes/modelos/mesa.js'),'utf8');
+const chats=fs.readFileSync(path.join(root,'fuentes/memoria/chats.js'),'utf8');
+const agente=fs.readFileSync(path.join(root,'fuentes/workspace/agente.js'),'utf8');
+assert(!/AGENT_MAX\s*=\s*2/.test(mesa),'no debe volver máximo 2 agentes');
+assert(!/agentCards\.slice\(0,\s*12\)/.test(mesa),'no debe volver máximo 12 agentes guardados');
+assert(!/Math\.min\(500[\s\S]{0,80}mdv_agent_max_hops/.test(agente),'no debe volver tope 500 hops');
+assert(/Number\.POSITIVE_INFINITY/.test(agente),'agente debe depender de progreso, no contador fijo');
+assert(/mdvCapabilityDelegate/.test(chats),'delegate debe estar conectado al chat');
+console.log('CAPACIDADES FUENTE OK');

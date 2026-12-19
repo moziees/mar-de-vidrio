@@ -1,0 +1,391 @@
+2026-12-15T12:51:43.658Z [ia] /tmp/full/Mar_de_Vidrio_v3.14 $ pwd
+2026-12-15T12:51:43.676Z [ia] /tmp/full/Mar_de_Vidrio_v3.14 $ ls herramientas/
+2026-12-15T12:52:41.338Z [ia] /tmp/full/Mar_de_Vidrio_v3.14 $ echo HOLA
+2026-12-15T12:53:48.366Z [ia] /tmp/full/Mar_de_Vidrio_v3.14 $ echo FUNCIONA
+2026-12-15T12:53:48.386Z [ia] /tmp/full/Mar_de_Vidrio_v3.14 $ echo INVOKE_OK
+2026-12-15T12:54:13.341Z [ia] /tmp/full/Mar_de_Vidrio_v3.14 $ echo ok
+2026-12-15T12:55:50.407Z [ia] /tmp/full/Mar_de_Vidrio_v3.14 $ echo ok
+2026-12-15T12:55:50.465Z [ia] /tmp/full/Mar_de_Vidrio_v3.14 $ echo DIRECT_TEST
+2026-12-15T22:20:16.166Z [ia] /home/oberon/Descargas/Mar_de_Vidrio_v3.21 $ # Archivos: lines /home/oberon/Descargas/Mar_de_Vidrio_v3.21/core/runtime.js
+python3 -I - <<'MDVFIN'
+import json,base64
+OPS=json.loads(base64.b64decode("W3siayI6ImxpbmVzIiwicCI6Ii9ob21lL29iZXJvbi9EZXNjYXJnYXMvTWFyX2RlX1ZpZHJpb192My4yMS9jb3JlL3J1bnRpbWUuanMiLCJzdGFydCI6NjA3OCwiZW5kIjo2MDgyfV0="))
+import json,base64,os,re,shutil,time,glob
+def copia(p):
+    if os.path.isfile(p):
+        d=os.path.expanduser('~/.mdv-respaldos/archivos'); os.makedirs(d,mode=0o700,exist_ok=True)
+        c=os.path.join(d,time.strftime('%Y%m%d-%H%M%S')+'_'+os.path.basename(p)); shutil.copy2(p,c); print('[Respaldo antes de tocar: '+c+']')
+def escribe(p,t):
+    copia(p); os.makedirs(os.path.dirname(p) or '.',exist_ok=True)
+    open(p,'w',encoding='utf-8',newline='').write(t)
+    if open(p,encoding='utf-8',newline='').read()!=t: raise SystemExit('La relectura no coincide: '+p)
+    print('Escrito y releído:',p,len(t.encode()),'bytes')
+for o in OPS:
+    k=o['k']; p=os.path.abspath(os.path.expanduser(o.get('p') or '.'))
+    if k=='read':
+        t=open(p,encoding='utf-8',errors='replace').read(); print('---',p,'---'); print(t[:60000])
+        if len(t)>60000: print('[recortado: pide lines con start y end]')
+    elif k=='lines':
+        L=open(p,encoding='utf-8',errors='replace').read().split(chr(10)); a=max(1,int(o.get('start') or 1)); b=int(o.get('end') or a+79)
+        for i,l in enumerate(L[a-1:b],a): print(i,l)
+    elif k=='list':
+        E=sorted(os.listdir(p)); print('---',p,'---')
+        for n in E[:500]: print(n+('/' if os.path.isdir(os.path.join(p,n)) else ''))
+        if len(E)>500: print('[y',len(E)-500,'más]')
+    elif k=='folder': os.makedirs(p,exist_ok=True); print('Carpeta creada:',p)
+    elif k=='file': escribe(p,o['t'])
+    elif k=='patch':
+        t=open(p,encoding='utf-8',newline='').read(); n=t.count(o['find'])
+        if n!=1: raise SystemExit('El texto a cambiar aparece %d veces en %s; debe aparecer una'%(n,p))
+        escribe(p,t.replace(o['find'],o['replace']))
+    elif k=='glob':
+        for r in glob.glob(os.path.join(p,o['pattern']),recursive=True)[:300]: print(r)
+    elif k=='grep':
+        rx=re.compile(o['pattern'] if o.get('regex',True) else re.escape(o['pattern']),0 if o.get('caseSensitive') else re.I); n=0
+        for d,ds,fs in os.walk(p):
+            ds[:]=[x for x in ds if x not in ('node_modules','.git')]
+            for f in fs:
+                q=os.path.join(d,f)
+                if os.path.getsize(q)>2000000: continue
+                for i,l in enumerate(open(q,encoding='utf-8',errors='ignore'),1):
+                    if rx.search(l) and n<200: print('%s:%d: %s'%(q,i,l.strip()[:200])); n+=1
+        print(n,'coincidencias')
+MDVFIN
+2026-12-15T22:20:21.249Z [ia] /home/oberon/Descargas/Mar_de_Vidrio_v3.21 $ python3 -I - <<'MDVFIN'
+import json,base64
+OPS=json.loads(base64.b64decode("W3siayI6ImdyZXAiLCJwIjoiL2hvbWUvb2Jlcm9uL0Rlc2Nhcmdhcy9NYXJfZGVfVmlkcmlvX3YzLjIxL2NvcmUvcnVudGltZS5qcyIsInBhdHRlcm4iOiJiYXNjYXItcHJveWVjdG98c2NhbnxyYW5nZXxyZWNvbnN0cnVpcnxwcnVlYmFzfGR1cGxpY2F0ZXN8Y2xlYW51cC1hcHAiLCJyZWdleCI6dHJ1ZSwiY2FzZVNlbnNpdGl2ZSI6ZmFsc2V9LHsiayI6ImdyZXAiLCJwIjoiL2hvbWUvb2Jlcm9uL0Rlc2Nhcmdhcy9NYXJfZGVfVmlkcmlvX3YzLjIxL2NvcmUvcnVudGltZS5qcyIsInBhdHRlcm4iOiJ3c0J1c2NhclRleHRvQWdlbnRlfHdzUmFuZ29UZXh0b0FnZW50ZXx3c0xpbmVhc1RleHRvQWdlbnRlfGJ1c2NhckVuUHJveWVjdG98dG9vbHNEaXNjbyIsInJlZ2V4Ijp0cnVlLCJjYXNlU2Vuc2l0aXZlIjpmYWxzZX1d"))
+import json,base64,os,re,shutil,time,glob
+def copia(p):
+    if os.path.isfile(p):
+        d=os.path.expanduser('~/.mdv-respaldos/archivos'); os.makedirs(d,mode=0o700,exist_ok=True)
+        c=os.path.join(d,time.strftime('%Y%m%d-%H%M%S')+'_'+os.path.basename(p)); shutil.copy2(p,c); print('[Respaldo antes de tocar: '+c+']')
+def escribe(p,t):
+    copia(p); os.makedirs(os.path.dirname(p) or '.',exist_ok=True)
+    open(p,'w',encoding='utf-8',newline='').write(t)
+    if open(p,encoding='utf-8',newline='').read()!=t: raise SystemExit('La relectura no coincide: '+p)
+    print('Escrito y releído:',p,len(t.encode()),'bytes')
+for o in OPS:
+    k=o['k']; p=os.path.abspath(os.path.expanduser(o.get('p') or '.'))
+    if k=='read':
+        t=open(p,encoding='utf-8',errors='replace').read(); print('---',p,'---'); print(t[:60000])
+        if len(t)>60000: print('[recortado: pide lines con start y end]')
+    elif k=='lines':
+        L=open(p,encoding='utf-8',errors='replace').read().split(chr(10)); a=max(1,int(o.get('start') or 1)); b=int(o.get('end') or a+79)
+        for i,l in enumerate(L[a-1:b],a): print(i,l)
+    elif k=='list':
+        E=sorted(os.listdir(p)); print('---',p,'---')
+        for n in E[:500]: print(n+('/' if os.path.isdir(os.path.join(p,n)) else ''))
+        if len(E)>500: print('[y',len(E)-500,'más]')
+    elif k=='folder': os.makedirs(p,exist_ok=True); print('Carpeta creada:',p)
+    elif k=='file': escribe(p,o['t'])
+    elif k=='patch':
+        t=open(p,encoding='utf-8',newline='').read(); n=t.count(o['find'])
+        if n!=1: raise SystemExit('El texto a cambiar aparece %d veces en %s; debe aparecer una'%(n,p))
+        escribe(p,t.replace(o['find'],o['replace']))
+    elif k=='glob':
+        for r in glob.glob(os.path.join(p,o['pattern']),recursive=True)[:300]: print(r)
+    elif k=='grep':
+        rx=re.compile(o['pattern'] if o.get('regex',True) else re.escape(o['pattern']),0 if o.get('caseSensitive') else re.I); n=0
+        for d,ds,fs in os.walk(p):
+            ds[:]=[x for x in ds if x not in ('node_modules','.git')]
+            for f in fs:
+                q=os.path.join(d,f)
+                if os.path.getsize(q)>2000000: continue
+                for i,l in enumerate(open(q,encoding='utf-8',errors='ignore'),1):
+                    if rx.search(l) and n<200: print('%s:%d: %s'%(q,i,l.strip()[:200])); n+=1
+        print(n,'coincidencias')
+MDVFIN
+2026-12-16T01:11:58.210Z [ia] /home/oberon/Descargas $ cd ~/Descargas && python3 - <<'PY'
+import zipfile
+z=zipfile.ZipFile("publiforge.zip")
+names=z.namelist()
+print("total entradas:", len(names))
+top=sorted({n.split('/')[0] for n in names})
+print("raíces:", top[:20])
+hits=[n for n in names if 'calico' in n.lower()]
+print("coincidencias calico:", len(hits))
+for h in hits[:30]: print("  ", h)
+PY
+2026-12-16T01:12:01.280Z [ia] /home/oberon/Descargas/Mar_de_Vidrio_v3.21 $ cd /home/oberon/Descargas/Mar_de_Vidrio_v3.21 && mkdir -p /tmp/mdv_bak && cp -p forjas/contrato-oro.js /tmp/mdv_bak/contrato-oro.js && cp -p Mar_de_Vidrio.html /tmp/mdv_bak/Mar_de_Vidrio.html && cp -p Mar_de_Vidrio_Proyectos.html /tmp/mdv_bak/Mar_de_Vidrio_Proyectos.html && echo 'copias OK' && ls -1 /tmp/mdv_bak/
+2026-12-16T01:12:09.738Z [ia] /home/oberon/Descargas/Mar_de_Vidrio_v3.21 $ cd /home/oberon/Descargas/Mar_de_Vidrio_v3.21 && cat > forjas/pro/calico-2d.js <<'EOF'
+/* Forja Calico 2D · mundo 2D jugable y sandbox, entendible por cualquiera (offline).
+   API global: MDVCalico2D = { nuevoMundo, mover, ponerBloque, quitarBloque, recogerEstrella, estado, cargarEstado, html } */
+(function(g){'use strict';
+
+// Un mundo sencillo: cuadrícula de 12 x 8. Cada casilla es un carácter:
+// '.' suelo libre, '#' bloque, 'E' estrella, 'A' jugador, 'X' meta.
+var ANCHO=12, ALTO=8;
+
+function nuevoMundo(){
+  var filas=[];
+  for(var y=0;y<ALTO;y++){
+    var fila='';
+    for(var x=0;x<ANCHO;x++){
+      if(y===0||x===0||y===ALTO-1||x===ANCHO-1) fila+='#'; // paredes
+      else fila+='.';
+    }
+    filas.push(fila);
+  }
+  // colocar jugador, estrellas y meta con coordenadas fijas (fácil de leer)
+  filas[1]='#A.........#'.split('').concat(['']).join('').slice(0,ANCHO);
+  filas[ALTO-2]='#...E...E..#'.slice(0,ANCHO).slice(0,ANCHO).padEnd(ANCHO-1,'.');
+  // reconstrucción limpia y a prueba de errores
+  var m=[];
+  for(var yy=0;yy<ALTO;yy++){
+    var r=[];
+    for(var xx=0;xx<ANCHO;xx++){
+      if(yy===0||xx===0||yy===ALTO-1||xx===ANCHO-1) r.push('#');
+      else r.push('.');
+    }
+    m.push(r);
+  }
+  m[1][1]='A';           // jugador
+  m[5][3]='E';           // estrella 1
+  m[5][8]='E';           // estrella 2
+  m[6][10]='X';          // meta
+  return m;
+}
+
+function dentro(m,x,y){return y>=0&&y<m.length&&x>=0&&x<m[0].length}
+
+function posJugador(m){
+  for(var y=0;y<m.length;y++)for(var x=0;x<m[y].length;x++)if(m[y][x]==='A')return {x:x,y:y};
+  return null;
+}
+
+// mover el jugador una casilla: dx,dy son -1, 0 o 1
+function mover(m,dx,dy){
+  var p=posJugador(m); if(!p) return false;
+  var nx=p.x+dx, ny=p.y+dy;
+  if(!dentro(m,nx,ny)) return false;
+  var celda=m[ny][nx];
+  if(celda==='#') return false;            // pared: no se atraviesa
+  if(celda==='E'){                         // recoger estrella al pisarla
+    m[p.y][p.x]='.'; m[ny][nx]='A'; return 'estrella';
+  }
+  m[p.y][p.x]='.'; m[ny][nx]='A';
+  return celda==='X'?'meta':true;
+}
+
+function ponerBloque(m,x,y){
+  if(!dentro(m,x,y)) return false;
+  if(m[y][x]==='A') return false;          // no enterrar al jugador
+  m[y][x]='#'; return true;
+}
+function quitarBloque(m,x,y){
+  if(!dentro(m,x,y)) return false;
+  if(m[y][x]!=='#') return false;
+  if(x===0||y===0||x===m[0].length-1||y===m.length-1) return false; // paredes no se quitan
+  m[y][x]='.'; return true;
+}
+
+// recoger la estrella que tenga el jugador debajo (no hace falta aquí; mover ya la recoge)
+function recogerEstrella(m){
+  var p=posJugador(m); if(!p) return false;
+  if(m[p.y][p.x]==='E'){m[p.y][p.x]='A';return true;}
+  return false;
+}
+
+function estado(m){
+  return {ancho:ANCHO, alto:ALTO, filas:(m||[]).map(function(f){return Array.isArray(f)?f.join(''):String(f);}), jugador:posJugador(m)};
+}
+
+function cargarEstado(e){
+  var m=[];
+  (e&&e.filas||[]).forEach(function(f){m.push(String(f).split(''));});
+  return m;
+}
+
+// HTML autocontenido: se abre en cualquier navegador y se juega con flechas/WASD.
+function html(m){
+  var e=estado(m||nuevoMundo());
+  var filasJSON=JSON.stringify(e.filas);
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8">'+
+  '<title>Calico 2D</title><style>'+
+  'body{margin:0;background:#101422;color:#e8eefc;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}'+
+  'h1{font-size:18px;margin:0}'+
+  'canvas{background:#0b1020;border:2px solid #2a3560;border-radius:10px;image-rendering:pixelated}'+
+  'p{max-width:520px;font-size:13px;line-height:1.5;color:#aab6d8;margin:0}'+
+  '.fila{display:flex;gap:8px;align-items:center}'+
+  'button{background:#2a3560;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}'+
+  '</style></head><body>'+
+  '<h1>Calico 2D · un mundo pequeñito</h1>'+
+  '<canvas id="c" width="480" height="320"></canvas>'+
+  '<div class="fila"><button id="reset">Volver al inicio</button><span id="msg"></span></div>'+
+  '<p>Muévete con las <b>flechas</b> o <b>WASD</b>. Coge las <b>estrellas</b> (E) y llega a la <b>meta</b> (X). '+
+  'Los <b>#</b> son paredes: no se pueden atravesar. Pulsa <b>clic</b> en una casilla libre para poner o quitar un bloque (sandbox).</p>'+
+  '<script>(function(){'+
+  'var filas='+filasJSON+';'+
+  'var c=document.getElementById("c"),ctx=c.getContext("2d"),msg=document.getElementById("msg");'+
+  'var W=filas[0].length,H=filas.length,cw=c.width/W,ch=c.height/H;'+
+  'function pos(){for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(filas[y][x]==="A")return{x:x,y:y};return null}'+
+  'function pinta(){ctx.fillStyle="#0b1020";ctx.fillRect(0,0,c.width,c.height);'+
+  'for(var y=0;y<H;y++)for(var x=0;x<W;x++){var t=filas[y][x],px=x*cw,py=y*ch;'+
+  'if(t==="#"){ctx.fillStyle="#2a3560";ctx.fillRect(px,py,cw-1,ch-1);}'+
+  'else if(t==="E"){ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(px+cw/2,py+ch/2,Math.min(cw,ch)/3,0,6.3);ctx.fill();}'+
+  'else if(t==="X"){ctx.fillStyle="#4ade80";ctx.fillRect(px+2,py+2,cw-4,ch-4);}'+
+  'else if(t==="A"){ctx.fillStyle="#7dd3fc";ctx.fillRect(px+2,py+2,cw-4,ch-4);}'+
+  'else{ctx.strokeStyle="#16204a";ctx.strokeRect(px+.5,py+.5,cw-1,ch-1);}}}'+
+  'function mover(dx,dy){var p=pos();if(!p)return;var nx=p.x+dx,ny=p.y+dy;if(nx<0||ny<0||nx>=W||ny>=H)return;var t=filas[ny][nx];if(t==="#")return;'+
+  'filas[p.y][p.x]=".";filas[ny][nx]="A";if(t==="E")msg.textContent="¡Estrella!";if(t==="X")msg.textContent="¡Llegaste a la meta!";pinta();}'+
+  'document.addEventListener("keydown",function(ev){var k=ev.key.toLowerCase();'+
+  'if(k==="arrowleft"||k==="a")mover(-1,0);else if(k==="arrowright"||k==="d")mover(1,0);'+
+  'else if(k==="arrowup"||k==="w")mover(0,-1);else if(k==="arrowdown"||k==="s")mover(0,1);else return;ev.preventDefault();});'+
+  'c.addEventListener("click",function(ev){var r=c.getBoundingClientRect(),x=Math.floor((ev.clientX-r.left)/cw),y=Math.floor((ev.clientY-r.top)/ch);'+
+  'if(x<0||y<0||x>=W||y>=H)return;var t=filas[y][x];if(t==="A")return;'+
+  'if(t==="#"){if(x===0||y===0||x===W-1||y===H-1)return;filas[y][x]=".";}else if(t==="."){filas[y][x]="#";}else return;pinta();});'+
+  'document.getElementById("reset").addEventListener("click",function(){location.reload();});'+
+  'pinta();})();</script></body></html>';
+}
+
+g.MDVCalico2D={ANCHO:ANCHO,ALTO:ALTO,nuevoMundo:nuevoMundo,mover:mover,ponerBloque:ponerBloque,quitarBloque:quitarBloque,recogerEstrella:recogerEstrella,estado:estado,cargarEstado:cargarEstado,html:html,posJugador:posJugador};
+})(globalThis);
+EOF
+echo 'escrito'; node --check forjas/pro/calico-2d.js && echo 'node --check OK'; wc -c forjas/pro/calico-2d.js
+2026-12-16T01:12:12.375Z [ia] /home/oberon/Descargas/Mar_de_Vidrio_v3.21 $ cd /home/oberon/Descargas/Mar_de_Vidrio_v3.21 && echo '--- HTML scripts pro ---' && grep -n 'forjas/pro/' Mar_de_Vidrio.html Mar_de_Vidrio_Proyectos.html; echo '--- contrato: bloque pro ---'; sed -n '325,345p' forjas/contrato-oro.js
+2026-12-16T01:12:15.736Z [ia] /home/oberon/Descargas/Mar_de_Vidrio_v3.21 $ cd /home/oberon/Descargas/Mar_de_Vidrio_v3.21 && python3 - <<'PY'
+import io,re
+# 1) contrato-oro.js: añadir forja calico-2d al final de manifests
+p='forjas/contrato-oro.js'
+s=open(p,encoding='utf-8').read()
+viejo="""    {id:'escuela-pro',name:'Escuela Pro',file:'forjas/pro/escuela-pro.js',capabilities:[
+      {id:'escuela.evaluar',label:'Evaluación determinista',handler:'MDVEscuelaPro.grade',tags:['escuela','evaluar','curso'],outputs:['resultado'],pure:true,cost:'low'}
+    ]}
+  ];"""
+nuevo="""    {id:'escuela-pro',name:'Escuela Pro',file:'forjas/pro/escuela-pro.js',capabilities:[
+      {id:'escuela.evaluar',label:'Evaluación determinista',handler:'MDVEscuelaPro.grade',tags:['escuela','evaluar','curso'],outputs:['resultado'],pure:true,cost:'low'}
+    ]},
+    {id:'calico-2d',name:'Calico 2D',file:'forjas/pro/calico-2d.js',capabilities:[
+      {id:'calico2d.mundo',label:'Mundo 2D nuevo',handler:'MDVCalico2D.nuevoMundo',tags:['juego','2d','mundo','calico'],outputs:['mundo'],pure:true,cost:'low'},
+      {id:'calico2d.mover',label:'Mover personaje',handler:'MDVCalico2D.mover',tags:['juego','2d','mover','calico'],inputs:['mundo','dx','dy'],outputs:['resultado'],pure:true,cost:'low'},
+      {id:'calico2d.bloque',label:'Poner o quitar bloque',handler:'MDVCalico2D.ponerBloque',tags:['juego','2d','sandbox','calico'],inputs:['mundo','x','y'],outputs:['boolean'],pure:true,cost:'low'},
+      {id:'calico2d.estado',label:'Estado del mundo (para compartir)',handler:'MDVCalico2D.estado',tags:['juego','2d','p2p','compartir','calico'],inputs:['mundo'],outputs:['json'],pure:true,cost:'low'},
+      {id:'calico2d.html',label:'Abrir Calico 2D (jugar en el navegador)',handler:'MDVCalico2D.html',tags:['juego','2d','html','calico'],inputs:['mundo'],outputs:['html'],pure:true,cost:'low'}
+    ]}
+  ];"""
+assert s.count(viejo)==1,'contrato: bloque no encontrado'
+s=s.replace(viejo,nuevo)
+open(p,'w',encoding='utf-8').write(s)
+print('contrato parcheado OK')
+# 2) HTML: añadir script
+for h in ('Mar_de_Vidrio.html','Mar_de_Vidrio_Proyectos.html'):
+    t=open(h,encoding='utf-8').read()
+    ancla='<script src="forjas/pro/escuela-pro.js"></script>'
+    assert t.count(ancla)==1, h+': ancla'
+    t=t.replace(ancla, ancla+'\n<script src="forjas/pro/calico-2d.js"></script>')
+    open(h,'w',encoding='utf-8').write(t)
+    print(h,'parcheado OK')
+PY
+echo '--- verificar ---'; grep -n 'calico-2d' forjas/contrato-oro.js Mar_de_Vidrio.html Mar_de_Vidrio_Proyectos.html | head; node --check forjas/contrato-oro.js && echo 'contrato node --check OK'
+2026-12-16T01:12:18.384Z [ia] /home/oberon/Descargas/Mar_de_Vidrio_v3.21 $ cd /home/oberon/Descargas/Mar_de_Vidrio_v3.21 && cat > forjas/manifiestos/calico-2d.json <<'EOF'
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "calico-2d",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Calico 2D",
+  "file": "forjas/pro/calico-2d.js",
+  "capabilities": [
+    "calico2d.mundo",
+    "calico2d.mover",
+    "calico2d.bloque",
+    "calico2d.estado",
+    "calico2d.html"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}
+EOF
+node -e "JSON.parse(require('fs').readFileSync('forjas/manifiestos/calico-2d.json','utf8'));console.log('json manifiesto OK')"; echo '--- forjas_oro.cjs ---'; timeout 120 node pruebas/forjas_oro.cjs 2>&1 | tail -5; echo '--- prueba funcional de la forja ---'; node -e "require('./forjas/pro/calico-2d.js');const C=globalThis.MDVCalico2D;const m=C.nuevoMundo();console.log('mundo',m.length,'x',m[0].length,'jugador',JSON.stringify(C.posJugador(m)));console.log('mover der:',C.mover(m,1,0));console.log('estado filas:',C.estado(m).filas.length);console.log('html bytes:',C.html(m).length);"
+2026-12-16T01:19:35.927Z [ia] /home/oberon/Descargas $ cd /home/oberon/Descargas/Mar_de_Vidrio_v3.21 && python3 - <<'PY'
+import re, pathlib
+p = pathlib.Path('proyectos/nuevas-forjas.js')
+s = p.read_text(encoding='utf-8')
+ancla = "\n/* Puente de IA: PubliForge incrustado pide texto al modelo activo de Mar de Vidrio. */"
+assert ancla in s, "ancla no encontrada"
+nuevo = '''
+/* Calico 2D · forja propia de la casa (forjas/pro/calico-2d.js). */
+function mdvAbrirCalico2D(){
+  let v = document.getElementById('mdv-calico2d-ventana');
+  if(!v){
+    v = document.createElement('section');
+    v.id = 'mdv-calico2d-ventana';
+    v.className = 'mdv-win normal mdv-modulo';
+    v.setAttribute('aria-label', 'Calico 2D');
+    const cab = document.createElement('header'); cab.className = 'mdv-win-head';
+    const tit = document.createElement('b'); tit.textContent = 'Calico 2D · Juego'; tit.style.flex = '1';
+    cab.append(tit, ...mdvNfControles(v, 'Calico 2D'));
+    const cuerpo = document.createElement('div');
+    cuerpo.className = 'mdv-win-body';
+    cuerpo.style.cssText = 'display:flex;flex-direction:column;padding:0;overflow:hidden';
+    const marco = document.createElement('iframe');
+    marco.title = 'Calico 2D';
+    marco.style.cssText = 'flex:1;width:100%;border:0;min-height:0';
+    try { marco.srcdoc = (globalThis.MDVCalico2D && MDVCalico2D.html) ? MDVCalico2D.html() : '<p>Forja Calico 2D no cargada.</p>'; }
+    catch(e){ marco.srcdoc = '<p>Forja Calico 2D no cargada.</p>'; }
+    cuerpo.append(marco); v.append(cab, cuerpo);
+    document.body.appendChild(v);
+  }
+  mdvNfMostrar(v);
+  if(typeof mdvNivelModulo === 'number') v.style.zIndex = String(++mdvNivelModulo);
+}
+'''
+s = s.replace(ancla, nuevo + ancla, 1)
+p.write_text(s, encoding='utf-8')
+print("nuevas-forjas.js: mdvAbrirCalico2D añadida, bytes", len(s))
+PY
+echo '--- node --check ---'; node --check proyectos/nuevas-forjas.js && echo 'sintaxis nuevas-forjas OK'
+2026-12-16T01:19:38.973Z [ia] /home/oberon/Descargas $ cd /home/oberon/Descargas/Mar_de_Vidrio_v3.21 && python3 - <<'PY'
+import pathlib
+viejo = '<button class="side-section-btn" id="tabCalico" onclick="mdvAbrirCalico()" title="CalicoForge · Animación 2D (se abre en PubliForge)" type="button">'
+nuevo = '<button class="side-section-btn" id="tabCalico" onclick="mdvAbrirCalico2D()" title="Calico 2D · forja propia (juego 2D)" type="button">'
+for f in ('Mar_de_Vidrio.html','Mar_de_Vidrio_Proyectos.html'):
+    p = pathlib.Path(f); s = p.read_text(encoding='utf-8')
+    n = s.count(viejo)
+    assert n == 1, f'{f}: se esperaba 1 aparición, hay {n}'
+    p.write_text(s.replace(viejo, nuevo, 1), encoding='utf-8')
+    print(f, 'botón tabCalico reapuntado a mdvAbrirCalico2D')
+PY
+echo '--- comprobar ---'; grep -c 'mdvAbrirCalico2D()' Mar_de_Vidrio.html Mar_de_Vidrio_Proyectos.html; grep -c 'mdvAbrirCalico()' Mar_de_Vidrio.html Mar_de_Vidrio_Proyectos.html; echo '--- forja servida ---'; curl -s -o /dev/null -w 'calico-2d.js HTTP %{http_code} %{size_download} bytes\n' http://127.0.0.1:4177/mar-de-vidrio/forjas/pro/calico-2d.js; curl -s -o /dev/null -w 'nuevas-forjas.js HTTP %{http_code}\n' http://127.0.0.1:4177/mar-de-vidrio/proyectos/nuevas-forjas.js
+2026-12-16T01:31:33.870Z [ia] /home/oberon/Descargas $ cd /home/oberon/Descargas/Mar_de_Vidrio_v3.21 && mkdir -p /tmp/mdv_rm_bak && cp -p forjas/contrato-oro.js forjas/pro/calico-2d.js forjas/manifiestos/calico-2d.json Mar_de_Vidrio.html Mar_de_Vidrio_Proyectos.html proyectos/nuevas-forjas.js /tmp/mdv_rm_bak/ 2>&1; echo 'copias:'; ls -la /tmp/mdv_rm_bak/ | head -12; echo '--- líneas nuevas-forjas a borrar (465-495) ---'; sed -n '465,500p' proyectos/nuevas-forjas.js
+2026-12-16T01:31:41.974Z [ia] /home/oberon/Descargas $ cd /home/oberon/Descargas/Mar_de_Vidrio_v3.21 && rm -f forjas/pro/calico-2d.js forjas/manifiestos/calico-2d.json && echo 'archivos borrados' && python3 - <<'PY'
+import re,io
+p='forjas/contrato-oro.js'
+s=open(p,encoding='utf-8').read()
+bloque="""    {id:'calico-2d',name:'Calico 2D',file:'forjas/pro/calico-2d.js',capabilities:[
+      {id:'calico2d.mundo',label:'Mundo 2D nuevo',handler:'MDVCalico2D.nuevoMundo',tags:['juego','2d','mundo','calico'],outputs:['mundo'],pure:true,cost:'low'},
+      {id:'calico2d.mover',label:'Mover personaje',handler:'MDVCalico2D.mover',tags:['juego','2d','mover','calico'],inputs:['mundo','dx','dy'],outputs:['resultado'],pure:true,cost:'low'},
+      {id:'calico2d.bloque',label:'Poner o quitar bloque',handler:'MDVCalico2D.ponerBloque',tags:['juego','2d','sandbox','calico'],inputs:['mundo','x','y'],outputs:['boolean'],pure:true,cost:'low'},
+      {id:'calico2d.estado',label:'Estado del mundo (para compartir)',handler:'MDVCalico2D.estado',tags:['juego','2d','p2p','compartir','calico'],inputs:['mundo'],outputs:['json'],pure:true,cost:'low'},
+      {id:'calico2d.html',label:'Abrir Calico 2D (jugar en el navegador)',handler:'MDVCalico2D.html',tags:['juego','2d','html','calico'],inputs:['mundo'],outputs:['html'],pure:true,cost:'low'}
+    ]}\n"""
+if bloque in s:
+    s=s.replace(bloque,'')
+    open(p,'w',encoding='utf-8').write(s)
+    print('contrato: bloque calico-2d quitado')
+else:
+    print('contrato: bloque no encontrado; revisar')
+
+p='proyectos/nuevas-forjas.js'
+s=open(p,encoding='utf-8').read()
+i=s.find("/* Calico 2D · forja propia de la casa")
+j=s.find("/* Puente de IA: PubliForge incrustado", i)
+if i!=-1 and j!=-1:
+    s=s[:i]+s[j:]
+    open(p,'w',encoding='utf-8').write(s)
+    print('nuevas-forjas: funcion mdvAbrirCalico2D quitada')
+else:
+    print('nuevas-forjas: marcas no encontradas; revisar')
+
+for p in ['Mar_de_Vidrio.html','Mar_de_Vidrio_Proyectos.html']:
+    s=open(p,encoding='utf-8').read()
+    antes=s
+    s=s.replace('<script src="forjas/pro/calico-2d.js"></script>','')
+    s=s.replace("onclick=\"mdvAbrirCalico2D()\" title=\"Calico 2D · forja propia (juego 2D)\"",'onclick="mdvAbrirCalico()" title="CalicoForge · Animación 2D (se abre en PubliForge)"')
+    if s!=antes:
+        open(p,'w',encoding='utf-8').write(s); print(p,': calico-2d y onclick revertidos')
+    else:
+        print(p,': sin cambios')
+PY
+echo '--- verificación ---'
+grep -rln 'calico-2d\|MDVCalico2D\|mdvAbrirCalico2D' --include=*.js --include=*.html . 2>/dev/null | grep -v node_modules | grep -v 'dist/assets' | grep -v mdv_memoria | grep -v workspace/copias || echo 'SIN REFERENCIAS VIVAS'; node --check forjas/contrato-oro.js && node --check proyectos/nuevas-forjas.js && echo 'sintaxis OK'; node pruebas/forjas_oro.cjs 2>&1 | tail -3

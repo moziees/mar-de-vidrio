@@ -1,0 +1,2 @@
+meSpeak 2.0.2 (eSpeak compilado a JavaScript). Licencia GNU GPL. Paquete npm "mespeak".
+Codigo fuente: https://www.masswerk.at/mespeak y https://github.com/espeak-ng/espeak-ng

@@ -1,0 +1,13 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "narrativa-pro",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Narrativa Pro",
+  "file": "forjas/pro/narrativa-pro.js",
+  "capabilities": [
+    "narrativa.grafo"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}

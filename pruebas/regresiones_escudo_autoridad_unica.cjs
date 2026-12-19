@@ -1,0 +1,14 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const html=read('Mar_de_Vidrio.html'),agent=read('fuentes/workspace/agente.js'),proyecto=read('fuentes/workspace/proyecto.js'),d=read('fuentes/modelos/descarga.js'),sup=read('fuentes/workspace/supervisor.js'),con=read('fuentes/sandbox/adjuntos-python.js'),chat=read('fuentes/memoria/chats.js');
+for(const mode of ['read','ask','auto']) assert.ok(html.includes(`data-wsmode="${mode}"`),`falta modo ${mode}`);
+assert.ok(!html.includes('id="agentMenuBtn"'),'no debe existir un cuarto interruptor Modo agente');
+assert.ok(html.includes('única autoridad de permisos'),'la ayuda debe declarar el escudo como autoridad');
+assert.ok(agent.includes('let agentMode = true'),'agente integrado');
+assert.ok(!agent.includes('if(!agentMode) return null'),'prompt agente no depende de toggle');
+assert.ok(!chat.includes('activa el modo agente'),'reanudar no exige otro interruptor');
+assert.ok(proyecto.includes("function mdvInternalCreationAllowed(){ return typeof wsMode === 'undefined' || wsMode !== 'read'; }"),'Solo leer no autoriza crear proyectos desde el chat');
+for(const text of [agent,proyecto,d,sup]) for(const bad of ['REVISIÓN MANUAL ACTIVA:','aprueba el plan antes','plan pendiente de aprobación']) assert.ok(!text.includes(bad),`freno residual: ${bad}`);
+assert.ok(con.includes("if(wsMode === 'read') return native ? false : true;"),'sandbox interno disponible en solo lectura y runner externo bloqueado');
+assert.ok(con.includes("if(!native || wsMode === 'auto') return true;"),'pruebas aisladas sin confirmación en los tres modos');
+console.log('OK: los tres modos del escudo son la autoridad única de permisos de trabajo');

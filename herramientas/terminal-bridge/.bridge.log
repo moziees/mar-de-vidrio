@@ -1,0 +1,20 @@
+==============================================
+ terminal-bridge — Mar de Vidrio
+==============================================
+ Escuchando en : http://127.0.0.1:4321
+ Raíz permitida: /tmp/full/Mar_de_Vidrio_v3.14
+ Token sesión  : ee6ac3b0bc20c005282b1c9746e8d08f8b5d61d034e5f492
+ Timeout       : 120000 ms
+
+ Comandos permitidos:
+   node, npm, npx, git, ls, cat, sha256sum, wc, head, tail, find, grep, python3, python
+
+ Prueba rápida:
+   curl -s http://127.0.0.1:4321/salud
+
+ Ejemplo:
+   curl -s -X POST http://127.0.0.1:4321/ejecutar \
+     -H "content-type: application/json" \
+     -H "x-mdv-token: ee6ac3b0bc20c005282b1c9746e8d08f8b5d61d034e5f492" \
+     -d '{"comando":"node","args":["--version"]}'
+==============================================

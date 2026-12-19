@@ -1,0 +1,21 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const part=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert(i>=0&&j>i);return s.slice(i,j)};
+(async()=>{
+ let blob,download,listener,copied;const a={click(){download=this.download}};
+ const input=['Primero\n**negrita**','</script><script>unexpected()</script>\n& texto [link](https://example.test/"onmouseover="alert(1))'];
+ const c=vm.createContext({history:input.map((content,i)=>({role:i?'assistant':'user',content,modelName:'Modelo',sentAt:1000,deliveredAt:2000})),Date,Blob,URL:{createObjectURL(b){blob=b;return 'blob:test'},revokeObjectURL(){}},setTimeout(){},toast(){},document:{createElement(){return a}},esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),mdvMessageTimeLabel:()=> 'Entregado 00:00:02'});
+ vm.runInContext(part(read('fuentes/sandbox/adjuntos-python.js'),'function mdToHtml(src)','function ',),c);
+ vm.runInContext(part(read('fuentes/memoria/biblioteca.js'),'function exportChatHtml()','/* ===== Diagnóstico'),c);
+ c.exportChatHtml();const html=await blob.text();assert.match(download,/\.html$/);assert.match(html,/Copiar último mensaje/);assert.equal((html.match(/>Copiar mensaje</g)||[]).length,2);assert.equal((html.match(/Entregado 00:00:02/g)||[]).length,2);assert(!html.includes('<script>unexpected()'));assert(!html.includes('href="https://example.test/"onmouseover'));
+ const raw=html.match(/<script type="application\/json" id="mdv-export-messages">([\s\S]*?)<\/script>/)[1];assert.deepEqual(JSON.parse(raw),input);
+ const js=html.match(/<script>\(function\(\)\{([\s\S]*?)<\/script>/)[0].slice(8,-9);
+ vm.runInNewContext(js,{document:{getElementById:()=>({textContent:raw}),addEventListener:(type,fn)=>listener=fn},navigator:{clipboard:{writeText:async v=>{copied=v}}}});
+ const button={dataset:{copy:'1'}};await listener({target:{closest:()=>button}});assert.equal(copied,input[1]);assert.equal(button.textContent,'Copiado');console.log('OK exportación: copia exacta, horas, enlace escapado, texto no ejecutable');
+ let current='A',task={path:'Descargas'},resume=0,resolvePicker,card;
+ const st={},btn={};const ctx=vm.createContext({document:{getElementById:id=>id==='agentCards'?{appendChild(x){card=x}}:null,createElement:()=>({querySelector:s=>s.includes('grant')?btn:st})},mdvPendingForChat:()=>current==='A'?task:null,pickWorkspace:()=>new Promise(r=>resolvePicker=r),wsLocalTaskRoot:async()=>{},mdvResumePendingLocalTask:async()=>{resume++},wsName:'Descargas',scrollBottom(){}});
+ Object.defineProperty(ctx,'currentChatId',{get:()=>current});
+ vm.runInContext(part(read('fuentes/workspace/agente.js'),'function appendWorkspaceGrantCard(path)','function wsSystemPrompt()'),ctx);
+ ctx.appendWorkspaceGrantCard('Descargas');let pending=btn.onclick();current='B';resolvePicker({name:'Descargas'});await pending;assert.equal(resume,0);assert.match(st.textContent,/original sigue pendiente/);assert.equal(btn.disabled,false);console.log('OK concesión: cambiar de chat no ejecuta la orden equivocada');
+ current='A';pending=btn.onclick();resolvePicker({name:'Descargas'});await pending;assert.equal(resume,1);console.log('OK concesión: misma conversación ejecuta sin segunda confirmación');
+})().catch(e=>{console.error(e);process.exit(1)});

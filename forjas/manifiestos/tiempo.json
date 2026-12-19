@@ -1,0 +1,17 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "tiempo",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Tiempo",
+  "file": [
+    "forjas/tiempo.js",
+    "forjas/tiempo-ampliado.js"
+  ],
+  "capabilities": [
+    "tiempo.agenda",
+    "tiempo.resumen"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}

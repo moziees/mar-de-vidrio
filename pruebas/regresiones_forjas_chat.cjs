@@ -1,0 +1,52 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert/strict');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const saved=[];
+const ctx={console,TextEncoder,Uint8ClampedArray,Float32Array,ArrayBuffer,DataView,Map,Set,Math,Date,JSON,Promise,setTimeout,clearTimeout,Blob,crypto:require('crypto').webcrypto,renderForjas(){},addEventListener(){},galGuardar:async p=>{saved.push(p);return {...p,uid:'pieza-'+saved.length}}};ctx.globalThis=ctx;ctx.window=ctx;vm.createContext(ctx);
+for(const p of ['forjas/videojuegos/motor-nucleo.js','forjas/videojuegos/fisica-colisiones.js','forjas/videojuegos/ia-entidades.js','forjas/videojuegos/empaquetador-web.js','forjas/pro/pixel-pro.js','forjas/pro/audio-pro.js','forjas/pro/ocr-pro.js','forjas/pro/narrativa-pro.js','forjas/pro/escuela-pro.js','forjas/contrato-oro.js'])vm.runInContext(read(p),ctx,{filename:p});
+// Cargar las funciones reales sin arrancar la UI dependiente del DOM.
+const vg=read('forjas/videojuegos.js'),mf=read('forjas/motor-oficio.js');
+vm.runInContext(vg.slice(vg.indexOf('function vgValidar('),vg.indexOf('/* ---------- demos de fábrica ---------- */')),ctx);
+vm.runInContext(mf.slice(mf.indexOf('function mfEsc('),mf.indexOf('function mfStat('))+mf.slice(mf.indexOf('function mfGenerarHtml('),mf.indexOf('function mfGenerar(){')),ctx);
+const api=ctx.MDVForjaOro;
+const invoke=(id,input)=>api.invoke(id,input);
+(async()=>{
+const a={x:0,y:0,w:2,h:2};assert.equal(await invoke('videojuegos.fisica.aabb',{a,b:{...a,x:1}}),true);assert.equal(await invoke('videojuegos.fisica.aabb',{a,b:{...a,x:3}}),false);console.log('OK colisiones verdaderas y falsas');
+const grid=[[0,0,0],[1,1,0],[0,0,0]];assert.equal((await invoke('videojuegos.ia.astar',{grid,start:{x:0,y:0},goal:{x:2,y:2}})).length,5);assert.equal((await invoke('videojuegos.ia.astar',{grid:[[0,1,0]],start:{x:0,y:0},goal:{x:2,y:0}})).length,0);await assert.rejects(invoke('videojuegos.ia.astar',{grid,start:{x:-1,y:0},goal:{x:2,y:2}}));console.log('OK A* ruta, bloqueo, entrada inválida');
+assert.equal((await invoke('videojuegos.validar',{spec:{nombre:'Prueba',plantilla:'narrativo'}})).nombre,'Prueba');assert.match(await invoke('videojuegos.pack.html',{spec:{title:'Prueba'}}),/<!doctype html>/i);console.log('OK juego y HTML');
+assert.equal((await invoke('pixel.normalmap',{height:Array(16).fill(128),width:2,heightPixels:2})).length,16);await assert.rejects(invoke('pixel.normalmap',{height:[1],width:2,heightPixels:2}));assert.equal((await invoke('pixel.atlas',{frames:[{name:'a',w:2,h:2}],options:{padding:0}})).frames.a.frame.x,0);console.log('OK píxel');
+assert.equal((await invoke('audio.mix',{tracks:[{samples:[.25,.25]},{samples:[.5,.5]}],length:2}))[0],.75);const wav=await invoke('audio.wav',{samples:[0,.5],sampleRate:8000,channels:1});assert.equal(new DataView(wav).getUint32(24,true),8000);console.log('OK audio');
+assert.equal((await invoke('ocr.validar',{text:'hola mundo'})).words,2);assert.equal((await invoke('ocr.tabla',{text:'a  b\n1  2'})).tabular,true);assert.equal((await invoke('narrativa.grafo',{graph:{nodes:[{id:'a'}],edges:[]}})).ok,true);assert.equal((await invoke('escuela.evaluar',{questions:[{id:'x',answer:'a'}],answers:{x:'a'}})).score,1);console.log('OK OCR narrativa escuela');
+assert.match(await invoke('motor.webapp',{tema:'Prueba',publico:'todos',pasos:['Uno']}),/Uno/);console.log('OK MotorForge');
+assert.equal(api.directList().filter(x=>x.available).length,16);assert.ok(api.directList().some(x=>x.id==='narrativa.generar'));assert.ok(api.directList().some(x=>x.id==='musica.generar'));assert.equal(JSON.parse(await api.directRun({id:'catalogo'})).registradas.length,16);console.log('OK catálogo incluye todas las Forjas y distingue disponibilidad real');
+assert.equal(JSON.parse(await api.directRun({id:'videojuegos.fisica.aabb',input:{a,b:{...a,x:5}}})),false);assert.equal(api.extractDirect('texto común'),null);assert.ok(api.extractDirect('```forja:mal```').error);await assert.rejects(api.directRun({id:'no-existe'}));console.log('OK protocolo y resultado falso');
+// Compatibilidad con las llamadas posicionales anteriores al protocolo de chat.
+assert.equal((await api.invoke('pixel.atlas',[{name:'a',w:2,h:2}],{padding:0})).frames.a.frame.x,0);
+assert.equal(new DataView(await api.invoke('audio.wav',[0,.5],8000)).getUint32(24,true),8000);
+assert.equal((await api.invoke('audio.mix',[[.5,.5,.5]],2)).length,2);
+assert.equal(await api.invoke('videojuegos.fisica.aabb',a,{...a,x:1}),true);
+assert.equal(await api.invoke('videojuegos.fisica.aabb',a,{...a,x:5}),false);
+console.log('OK compatibilidad posicional: atlas, WAV, mezcla y AABB');
+const res=JSON.parse(await api.directRun({id:'audio.wav',input:{samples:[0,.5],sampleRate:8000}}));assert.equal(res.bytes,48);assert.equal(saved[0].blob.type,'audio/wav');assert.equal(res.persistente,true);console.log('OK Galería recibe WAV real');
+const res2=JSON.parse(await api.directRun({id:'videojuegos.pack.html',input:{spec:{title:'Prueba'}},gallery:true}));assert.match(await saved[1].blob.text(),/Prueba/);assert.equal(res2.galeria,'pieza-2');console.log('OK HTML real en Galería');
+ctx.mockCasa=x=>({ok:true,eco:x});api.register({id:'casa-test',name:'Casa test',capabilities:[{id:'casa.eco',label:'Eco',handler:'mockCasa',inputs:['texto']}]});const eco=JSON.parse(await api.directRun({id:'casa.eco',input:{texto:'hola'}}));assert.equal(eco.ok,true);assert.equal(eco.eco.texto,'hola');console.log('OK capacidad registrada no hardcodeada se invoca por el protocolo común');
+ctx.nfEscribir=()=>{};ctx.nfIA=async msgs=>'RELATO:'+msgs.at(-1).content.split('\n\n').at(-1);const relato=JSON.parse(await api.directRun({id:'narrativa.generar',input:{brief:'un faro'}}));assert.equal(relato,'RELATO:un faro');console.log('OK NarraForge tiene adaptador directo desde chat');
+// El catálogo compacto de la casa debe llegar incluso al chat normal.
+const agente=read('fuentes/workspace/agente.js');const catCode=agente.slice(agente.indexOf('function mdvAutonomyCatalog('),agente.indexOf('function mdvAutonomyPrompt('));const toolCode=agente.slice(agente.indexOf('function mdvExtractToolRequest('),agente.indexOf('function mdvAutonomyTaskTool('));Object.assign(ctx,{wsHandle:null,wsMode:'auto',wsName:'',aiConsoleExec(){},MDVForjaOro:api,webMode:'off'});vm.runInContext(catCode+'\n'+toolCode+'\nthis.houseBrief=mdvHouseToolsBrief;this.toolExtract=mdvExtractToolRequest;this.toolLegacy=mdvToolRequestToLegacy;',ctx);const brief=ctx.houseBrief({agent:true,allowConsole:true,allowWeb:false});assert.match(brief,/NarraForge/);assert.match(brief,/Videojuegos/);assert.match(brief,/forja/);assert.match(brief,/PROTOCOLO ÚNICO/);assert.match(ctx.toolLegacy(ctx.toolExtract('```tool:{"name":"Skill","args":{"id":"narrativa.generar","input":{"brief":"faro"}}}```')).block,/```forja:/);assert.doesNotMatch(brief,/API de GitHub/);console.log('OK catálogo vivo y protocolo único de herramientas para chat normal');
+// Ejecuta modelRespond real, con un proveedor simulado y sin carpeta ni consola.
+const src=read('fuentes/memoria/chats.js');const code=src.slice(src.indexOf('async function modelRespond('),src.indexOf('async function runAssistant('));let calls=0,seen;
+Object.assign(ctx,{AGENT_MAX_HOPS:Infinity,wsHandle:null,chatEpoch:0,jobAutoOn:false,appendThinking:()=>({remove(){}}),appendWebActivity:()=>({remove(){}}),mdvContextoArchivos:async m=>({archivos:new Map(),limpios:m}),streamInto:async(_t,_m,msgs)=>{seen=msgs;return {text:++calls===1?'```forja:{"id":"videojuegos.fisica.aabb","input":{"a":{"x":0,"y":0,"w":2,"h":2},"b":{"x":1,"y":1,"w":2,"h":2}}}```':'Hay colisión.',aborted:false}},mdvCortePorTokens:()=>false,extractWebRequest:()=>null,extractConsoleRequest:()=>null,extractWorkOps:()=>[],jobActive:()=>false,stripWorkBlocks:s=>s,stripThinking:s=>s});vm.runInContext(code+'\nthis.respond=modelRespond;',ctx);
+const chat=await ctx.respond({name:'Modelo'},[{role:'user',content:'Comprueba colisión'}],{agent:false,allowConsole:false,allowWeb:false});assert.ifError(chat.error);assert.equal(chat.reply,'Hay colisión.');assert.equal(calls,2);assert.ok(seen.some(m=>m.content.includes('[Resultado real de Forja]\ntrue')));console.log('OK chat ejecuta la Forja sin agente, consola ni PC');
+let denyCalls=0;ctx.agentBudgetFor=()=>100000;ctx.extractAgentRequest=()=>null;ctx.streamInto=async()=>({text:++denyCalls===1?'Lo siento, no puedo ayudar con Forjas.':'Sí: NarraForge, Videojuegos y las demás Forjas cargadas están disponibles.',aborted:false});const grounded=await ctx.respond({name:'Modelo'},[{role:'user',content:'FORJAS'}],{agent:true,allowConsole:true,allowWeb:false});assert.ifError(grounded.error);assert.equal(denyCalls,2);assert.match(grounded.reply,/NarraForge/);assert.doesNotMatch(grounded.reply,/no puedo ayudar/i);console.log('OK una negativa falsa sobre herramientas se corrige contra el catálogo real');
+let unifiedCalls=0;ctx.streamInto=async(_t,_m,msgs)=>({text:++unifiedCalls===1?'```tool:{"name":"Skill","args":{"id":"videojuegos.fisica.aabb","input":{"a":{"x":0,"y":0,"w":2,"h":2},"b":{"x":1,"y":1,"w":2,"h":2}}}}```':'Resultado comprobado por herramienta.',aborted:false});const unifiedChat=await ctx.respond({name:'Modelo'},[{role:'user',content:'usa la herramienta de colisiones'}],{agent:true,allowConsole:false,allowWeb:false});assert.ifError(unifiedChat.error);assert.equal(unifiedCalls,2);assert.equal(unifiedChat.reply,'Resultado comprobado por herramienta.');console.log('OK tool: Skill ejecuta una Forja real desde el chat común');
+const realRun=api.directRun;
+let attempts=0,turns=0;
+api.directRun=async(...args)=>{attempts++;return realRun(...args)};
+const missing='```forja:{"id":"inexistente"}```';
+ctx.streamInto=async()=>({text:++turns<=2?missing:'Continúo directamente con los archivos.',aborted:false});
+const recover=await ctx.respond({name:'Modelo'},[{role:'user',content:'Revisa el HTML'}],{agent:true});
+assert.ifError(recover.error);assert.equal(attempts,1);assert.equal(turns,3);assert.match(recover.reply,/directamente/);
+turns=0;ctx.streamInto=async()=>{if(++turns>10)throw Error('bucle');return {text:missing,aborted:false}};
+const stuck=await ctx.respond({name:'Modelo'},[{role:'user',content:'Revisa el HTML'}],{agent:true});
+assert.equal(stuck.error?.code,'MDV_STALLED');assert.equal(attempts,2);
+console.log('OK Forja inexistente sin ejecución duplicada, recuperación y detección de bucle');
+})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,10 @@
+const fs=require('fs');
+const social=fs.readFileSync('redes/social.js','utf8'),ses=fs.readFileSync('redes/sesion-compartida.js','utf8');
+const ok=(x,m)=>{if(!x)throw new Error(m)};
+ok(social.includes('function redQuien()')&&social.includes('function redIdentidadQuien()'),'falta identidad P2P explícita');
+ok(social.includes("const stable='mdv-perfil:'+p.id")&&social.includes('ls[stable]=ls[legacy]'),'identidad P2P no es estable o no migra la identidad antigua');
+ok(ses.includes("typeof W.redIdentidadQuien==='function'?W.redIdentidadQuien():W.redQuien()"),'Sesión Compartida sigue usando el nombre visible como identidad criptográfica');
+ok(social.includes("navigator.locks?.request")&&social.includes("'mdv-red-assets'"),'materialización/GC no comparten sección crítica');
+ok(social.includes('redChatWallAssetIds')&&social.includes('redChatAssetRefsSnapshot'),'GC no cuenta referencias del Muro');
+ok(social.includes('used=await redChatAssetRefsSnapshot()'),'GC no revalida referencias antes de borrar');
+console.log('OK Paso 5: identidad P2P estable + carrera materialización/GC protegida');

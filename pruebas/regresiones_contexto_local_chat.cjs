@@ -1,0 +1,41 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const chats=read('fuentes/memoria/chats.js'),models=read('fuentes/modelos/descarga.js'),req=read('fuentes/galeria/estudio.js');
+const part=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);assert(i>=0&&j>i,a);return s.slice(i,j);};
+(async()=>{
+  const direct=part(chats,'async function sendMessageCore()','// Cada chat conserva');
+  assert(!direct.includes('mdvStartAutonomousJob('));
+  const normalize=raw=>vm.runInNewContext(part(direct,'const text=raw.replace','  if(!files.length&&text===')+'text',{raw});
+  for(const q of ['HOLA','corrige el fallo de Phi','crea una aplicación'])assert.equal(normalize(q),q);
+  assert.equal(normalize('/trabajar crea una aplicación'),'crea una aplicación');
+  const payloads=[];
+  const c=vm.createContext({console,URL,Blob,TextDecoder,TextEncoder,AbortController,DOMException,setTimeout,clearTimeout,localNet:{firstMs:0,idleMs:0},mesaSignals:new Set(),isLocalModel:()=>true,withLocalRetry:async(m,fn)=>fn(),mdvRulesReload:async()=>{},fetch:async(url,init)=>{
+    const body=JSON.parse(init.body);payloads.push(body);
+    if(!body.options.num_ctx)return new Response(JSON.stringify({error:'request (4784 tokens) exceeds the available context size (4096 tokens), try increasing it'}),{status:400});
+    return new Response(body.stream?'{"message":{"content":"Hola, ¿en qué trabajamos?"},"done":false}\n{"done":true,"done_reason":"stop"}\n':JSON.stringify({message:{content:'Hola, ¿en qué trabajamos?'},done:true,done_reason:'stop'}),{status:200});
+  }});
+  for(const name of ['profileHandshakePrompt','bibliotecaPrompt','agentSystemPrompt','agentMemoryPrompt','webSystemPrompt','consoleSystemPrompt','hfCatalogRelevant','wsSystemPrompt'])c[name]=()=>null;
+  c.currentJob=()=>({status:'activo',goal:'Crear una app',originalGoal:'Crear una app',workingGoal:'Crear una app',turns:1,plan:[{text:'Diseñar',st:'pendiente'}]});c.jobHandoffPacket=()=>null;c.jobAutoOn=true;c.wsMode='read';
+  vm.runInContext(part(models,'let enginePrefs = {}','function loadJobs(')+part(models,'function workSystemPrompt(','function renderJobPanel(')+part(req,'function buildRequest(','async function chromeChat(')+part(chats,'function withSystemPrompts(','let activeAbort = null;')+part(chats,'function mdvVisibleWorkText(','async function streamInto('),c);
+  c.m={type:'ollama',model:'llama3.2:1b',url:'http://127.0.0.1:11434/api/chat',maxTokens:8192};
+  c.messages=[{role:'user',content:'HOLA'}];
+  assert.equal(await vm.runInContext('chatStreamOrCall(m,messages,false,true,()=>{},undefined,true,()=>{},true)',c),'Hola, ¿en qué trabajamos?');
+  assert.equal(payloads.length,2);assert.equal(payloads[0].options.num_ctx,undefined);assert.equal(payloads[1].options.num_ctx,8192);
+  assert.deepEqual(payloads[0].messages,payloads[1].messages);assert.equal(payloads[0].options.num_predict,8192);assert(payloads[1].options.num_predict>0&&payloads[1].options.num_predict<8192);assert.equal(payloads[1].model,'llama3.2:1b');
+  assert(!payloads[1].messages[0].content.includes('```paso:'));assert(payloads[1].messages[0].content.includes('Crear una app'));
+  assert(vm.runInContext('workSystemPrompt().content',c).includes('```paso:'));
+  assert.equal(vm.runInContext('mdvEffectiveLocalContext({...m,model:"otro"})',c),0);
+  assert.equal(vm.runInContext('contextTokensOf(m)',c),8192,'el presupuesto conoce el contexto ampliado');
+  vm.runInContext('enginePrefs.phi={numCtx:16384,maxTokens:2048};setEngineMax("phi",0)',c);
+  assert.equal(vm.runInContext('numCtxOf({id:"phi"})',c),16384,'borrar preferencia de salida no borra el contexto');
+  assert.equal(vm.runInContext('mdvExpandLocalContext(m, Error("request (4784 tokens) exceeds the available context size (4096 tokens), try increasing it"))',c),false);
+  // El transporte no streaming también recupera el error con el mismo contenido.
+  c.m2={...c.m,model:'llama3.2:1b-otro'};
+  assert.equal(await vm.runInContext('chatCall(m2,messages,false,true,undefined,true,true,true)',c),'Hola, ¿en qué trabajamos?');
+  assert.equal(payloads.length,4);assert.equal(payloads[3].options.num_ctx,8192);assert.deepEqual(payloads[2].messages,payloads[3].messages);
+  c.protocol='```paso:hecho:1 ``` ```nota:Proceso completado correctamente. ``` ```resumen:Objetivo completado. ``` ```task:{"action":"goal","goal":"Objetivo completado"} ``` ```tarea:finalizada ```';
+  assert.equal(vm.runInContext('mdvVisibleWorkText(protocol)',c),'');
+  c.protocol='Respuesta visible.\n```nota:interno todavía sin cerrar';assert.equal(vm.runInContext('mdvVisibleWorkText(protocol)',c),'Respuesta visible.');
+  c.protocol='tareafinalizada';assert.equal(vm.runInContext('mdvVisibleWorkText(protocol)',c),'');
+  console.log('PASS pregunta normal, trabajo explícito, conversación conectada al estado, protocolo oculto y recuperación del HTTP 400 exacto en streaming y sin streaming; transporte simulado, no inferencia Phi real.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

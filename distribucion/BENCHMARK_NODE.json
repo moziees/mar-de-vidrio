@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-18T20:40:41.031Z",
+  "node": "v22.23.5",
+  "platform": "linux",
+  "arch": "x64",
+  "cpus": 4,
+  "totalMem": 16868499456,
+  "freeMemBefore": 16446820352,
+  "files": [
+    {
+      "path": "Mar_de_Vidrio.html",
+      "bytes": 405641,
+      "readHashMs": 1.231,
+      "sha256": "d40d179f70c336263c328e76ae11446220c10fc6ff682763e2973f637f1e96cb"
+    },
+    {
+      "path": "core/runtime.js",
+      "bytes": 1031081,
+      "readHashMs": 1.251,
+      "sha256": "2c0a2f2f786a50d6c9ea706a5b391605037246e8fe7a376dbb3e0f164bf15566"
+    },
+    {
+      "path": "forjas/videojuegos.js",
+      "bytes": 139088,
+      "readHashMs": 0.644,
+      "sha256": "7f8cd1c2a15de23adfc52b3340d6111e12329526e599a8c063785ee579519f1f"
+    },
+    {
+      "path": "estudios/ultraforge.js",
+      "bytes": 234,
+      "readHashMs": 0.143,
+      "sha256": "dc00724948f56567d9726d67fa395707bfae3ef8cbb42a65bed50650ec8c3b7e"
+    }
+  ],
+  "freeMemAfter": 16445153280
+}

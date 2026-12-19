@@ -1,0 +1,364 @@
+{
+  "app": "publiforge",
+  "version": 1,
+  "actualizado": "2026-11-04T09:47:18.296Z",
+  "meta": {
+    "name": "Café de especialidad tostado el lunes"
+  },
+  "brief": {
+    "tema": "Café de especialidad tostado el lunes",
+    "publico": "quien trabaja desde casa y toma café de supermercado",
+    "oferta": "bolsa de 250 g de grano del día, tostado los lunes y entregado el martes",
+    "tono": "cercano",
+    "cta": "Escribe TUESTE y te mando el origen",
+    "marca": "Grano Breve",
+    "handle": "granobreve",
+    "idioma": "es",
+    "enlaces": ""
+  },
+  "redes": [
+    "IG",
+    "TIKTOK",
+    "X"
+  ],
+  "activa": "IG",
+  "copy": {
+    "ok": true,
+    "fuente": "plantilla",
+    "json": "n/a",
+    "avisos": [],
+    "paquete": {
+      "titular": "Café de especialidad tostado el lunes",
+      "gancho": "Lo que cambia cuando Café de especialidad tostado el lunes deja de improvisarse",
+      "cuerpo": "Si eres quien trabaja desde casa y toma café de supermercado, bolsa de 250 g de grano del día, tostado los lunes y entregado el martes te quita un problema de encima.\n\nNo hace falta dominar Café de especialidad tostado el lunes: basta con un orden que quien trabaja desde casa y toma café de supermercado pueda sostener.\n\nEmpieza con una prueba corta y quédate solo con lo que puedas comprobar la próxima vez.",
+      "cta": "Escribe TUESTE y te mando el origen",
+      "hashtags": {
+        "alcance": [
+          "parahoy",
+          "tips"
+        ],
+        "nicho": [
+          "cafe-de-especialidad"
+        ],
+        "marca": [
+          "grano-breve"
+        ]
+      },
+      "alt": "Composición con el texto «Café de especialidad tostado el lunes» sobre fondo degradado.",
+      "variantes": [
+        "Bolsa de 250 g de grano del día, tostado los lunes y entregado el martes",
+        "Qué cambia en Café de especialidad tostado el lunes cuando hay orden en bolsa de 250 g de grano"
+      ],
+      "guion": [
+        {
+          "t": 0,
+          "txt": "Café de especialidad tostado el lunes"
+        },
+        {
+          "t": 2.6,
+          "txt": "bolsa de 250 g de grano"
+        },
+        {
+          "t": 5.2,
+          "txt": "Escribe TUESTE y te mando el origen"
+        }
+      ],
+      "carrusel": [
+        {
+          "rol": "portada",
+          "txt": "Café de especialidad tostado el lunes"
+        },
+        {
+          "rol": "problema",
+          "txt": "tostado los lunes y entregado el martes te quita un problema de encima"
+        },
+        {
+          "rol": "contexto",
+          "txt": "basta con un orden que quien trabaja desde casa y toma café de supermercado pueda sostener"
+        },
+        {
+          "rol": "idea",
+          "txt": "Empieza con una prueba corta y quédate solo con lo que puedas comprobar la próxima vez"
+        },
+        {
+          "rol": "idea",
+          "txt": "Bolsa de 250 g de grano del día, tostado los lunes y entregado el martes"
+        },
+        {
+          "rol": "idea",
+          "txt": "Qué cambia en Café de especialidad tostado el lunes cuando hay orden en bolsa de 250 g de grano"
+        },
+        {
+          "rol": "idea",
+          "txt": "Sin un orden claro, lo de Café de especialidad tostado el lunes se decide cada vez desde cero"
+        },
+        {
+          "rol": "idea",
+          "txt": "Poner orden en bolsa de 250 g de grano del día, tostado los lunes sirve para quien trabaja desde casa y toma café"
+        },
+        {
+          "rol": "resumen",
+          "txt": "Separa la preparación de la ejecución"
+        },
+        {
+          "rol": "orden",
+          "txt": "Escribe TUESTE y te mando el origen"
+        }
+      ],
+      "fuente": "plantilla"
+    }
+  },
+  "overrides": {},
+  "diseno": {
+    "layout": "portada",
+    "fuente": "impacto",
+    "paleta": "claro-oscuro",
+    "imagenPrompt": "",
+    "imagenSeed": "",
+    "logo": "",
+    "opacidadScrim": 0.62,
+    "calidad": 2,
+    "formato": "POST45"
+  },
+  "video": {
+    "origin": "",
+    "titulos": [
+      {
+        "t": 0,
+        "txt": "Café de especialidad tostado el lunes"
+      },
+      {
+        "t": 2.6,
+        "txt": "bolsa de 250 g de grano"
+      },
+      {
+        "t": 5.2,
+        "txt": "Escribe TUESTE y te mando el origen"
+      }
+    ],
+    "marca": true,
+    "barra": true
+  },
+  "carrusel": {
+    "slides": [
+      {
+        "rol": "portada",
+        "layout": "portada",
+        "txt": "Reparación de bicicletas en el taller",
+        "kicker": "Lo que cambia cuando Reparación de bicicletas en el taller deja de improvisarse"
+      },
+      {
+        "rol": "problema",
+        "layout": "citablanca",
+        "txt": "frenos y rodamientos revisados en veinticuatro horas te quita un problema de encima"
+      },
+      {
+        "rol": "contexto",
+        "layout": "centrado",
+        "txt": "basta con un orden que quien pedalea a diario y no puede dejar la bici dos días pueda sostener"
+      },
+      {
+        "rol": "idea",
+        "layout": "citablanca",
+        "txt": "Empieza con una prueba corta y quédate solo con lo que puedas comprobar la próxima vez"
+      },
+      {
+        "rol": "idea",
+        "layout": "centrado",
+        "txt": "Un cambio bien ajustado se nota en la primera subida"
+      },
+      {
+        "rol": "idea",
+        "layout": "citablanca",
+        "txt": "Qué cambia en Reparación de bicicletas en el taller cuando hay orden en puesta a punto con cambio, frenos"
+      },
+      {
+        "rol": "idea",
+        "layout": "centrado",
+        "txt": "Sin un orden claro, lo de Reparación de bicicletas en el taller se decide cada vez desde cero"
+      },
+      {
+        "rol": "idea",
+        "layout": "citablanca",
+        "txt": "Poner orden en puesta a punto con cambio, frenos y rodamientos revisados sirve para quien pedalea a diario"
+      },
+      {
+        "rol": "resumen",
+        "layout": "centrado",
+        "txt": "Separa la preparación de la ejecución"
+      },
+      {
+        "rol": "orden",
+        "layout": "cartel",
+        "txt": "Escribe PEDAL y te digo el hueco",
+        "cta": "Escribe PEDAL y te digo el hueco"
+      }
+    ],
+    "baseline": [
+      {
+        "rol": "portada",
+        "txt": "Reparación de bicicletas en el taller",
+        "layout": "portada"
+      },
+      {
+        "rol": "problema",
+        "txt": "frenos y rodamientos revisados en veinticuatro horas te quita un problema de encima",
+        "layout": "citablanca"
+      },
+      {
+        "rol": "contexto",
+        "txt": "basta con un orden que quien pedalea a diario y no puede dejar la bici dos días pueda sostener",
+        "layout": "centrado"
+      },
+      {
+        "rol": "idea",
+        "txt": "Empieza con una prueba corta y quédate solo con lo que puedas comprobar la próxima vez",
+        "layout": "citablanca"
+      },
+      {
+        "rol": "idea",
+        "txt": "Puesta a punto con cambio, frenos y rodamientos revisados en veinticuatro horas",
+        "layout": "centrado"
+      },
+      {
+        "rol": "idea",
+        "txt": "Qué cambia en Reparación de bicicletas en el taller cuando hay orden en puesta a punto con cambio, frenos",
+        "layout": "citablanca"
+      },
+      {
+        "rol": "idea",
+        "txt": "Sin un orden claro, lo de Reparación de bicicletas en el taller se decide cada vez desde cero",
+        "layout": "centrado"
+      },
+      {
+        "rol": "idea",
+        "txt": "Poner orden en puesta a punto con cambio, frenos y rodamientos revisados sirve para quien pedalea a diario",
+        "layout": "citablanca"
+      },
+      {
+        "rol": "resumen",
+        "txt": "Separa la preparación de la ejecución",
+        "layout": "centrado"
+      },
+      {
+        "rol": "orden",
+        "txt": "Escribe PEDAL y te digo el hueco",
+        "layout": "cartel"
+      }
+    ],
+    "n": 10,
+    "fuente": "cita",
+    "paleta": "fria",
+    "sel": 0,
+    "avisoVisual": [],
+    "contrasteMedido": [
+      {
+        "lamina": 1,
+        "peor": 9.34
+      },
+      {
+        "lamina": 2,
+        "peor": 16.47
+      },
+      {
+        "lamina": 3,
+        "peor": 15.33
+      },
+      {
+        "lamina": 4,
+        "peor": 16.13
+      },
+      {
+        "lamina": 5,
+        "peor": 15.95
+      },
+      {
+        "lamina": 6,
+        "peor": 16.13
+      },
+      {
+        "lamina": 7,
+        "peor": 15.45
+      },
+      {
+        "lamina": 8,
+        "peor": 16.12
+      },
+      {
+        "lamina": 9,
+        "peor": 16.39
+      },
+      {
+        "lamina": 10,
+        "peor": 12.62
+      }
+    ],
+    "medidoEn": 1793785633074,
+    "calidad": 1
+  },
+  "kit": {
+    "entregado": null,
+    "archivos": [
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-01.png",
+        "bytes": 1604379,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-01.png"
+      },
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-02.png",
+        "bytes": 179825,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-02.png"
+      },
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-03.png",
+        "bytes": 863866,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-03.png"
+      },
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-04.png",
+        "bytes": 210197,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-04.png"
+      },
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-05.png",
+        "bytes": 815259,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-05.png"
+      },
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-06.png",
+        "bytes": 208702,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-06.png"
+      },
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-07.png",
+        "bytes": 860263,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-07.png"
+      },
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-08.png",
+        "bytes": 196656,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-08.png"
+      },
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-09.png",
+        "bytes": 795783,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-09.png"
+      },
+      {
+        "nombre": "reparacion-de-bicicletas-en-el-ig-carrusel-10.png",
+        "bytes": 1335113,
+        "ok": true,
+        "ruta": "/home/oberon/Documentos/OBERON/estudios/publiforge/reparacion-de-bicicletas-en-el-taller/entregas/reparacion-de-bicicletas-en-el-ig-carrusel-10.png"
+      }
+    ]
+  }
+}

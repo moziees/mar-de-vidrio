@@ -1,0 +1,278 @@
+{
+  "scripts_en_orden": [
+    "vendor/pako.js",
+    "vendor/jszip.js",
+    "sandbox/ia-worker.source.js",
+    "sandbox/motor-worker.source.js",
+    "sandbox/hash-worker.source.js",
+    "workspace/flujo.js",
+    "core/runtime.js",
+    "forjas/narra-y-comunes.js",
+    "forjas/videojuegos/motor-nucleo.js",
+    "forjas/videojuegos/fisica-colisiones.js",
+    "forjas/videojuegos/ia-entidades.js",
+    "forjas/videojuegos/empaquetador-web.js",
+    "forjas/videojuegos/recursos-embebidos.js",
+    "forjas/videojuegos.js",
+    "forjas/tiempo.js",
+    "estudios/openverse.js",
+    "forjas/tiempo-ampliado.js",
+    "forjas/motor-oficio.js",
+    "forjas/mundo-ojos-git.js",
+    "forjas/ocr.js",
+    "forjas/pixel.js",
+    "core/reservado.js",
+    "seguridad/cripto.js",
+    "seguridad/identidad.js",
+    "forjas/musica.js",
+    "core/actualizaciones.js",
+    "workspace/proyectos.js",
+    "redes/social.js",
+    "redes/sesion-compartida.js",
+    "estudios/p2p-juegos.js",
+    "redes/nexo.js",
+    "redes/plaza.js",
+    "forjas/escuela.js",
+    "forjas/motores-forjas.js",
+    "redes/historias.js",
+    "memoria/indice.js",
+    "interfaz/grupos.js",
+    "core/catalogo.js",
+    "forjas/ocr-pdf.js",
+    "forjas/pro/pixel-pro.js",
+    "forjas/pro/audio-pro.js",
+    "forjas/pro/ocr-pro.js",
+    "forjas/pro/narrativa-pro.js",
+    "forjas/pro/escuela-pro.js",
+    "core/motores-catalogo.js",
+    "core/motores.js",
+    "forjas/contrato-oro.js",
+    "interfaz/enfoque.js",
+    "estudios/montaje.js",
+    "estudios/multimedia-juegos.js",
+    "workspace/plantillas.js",
+    "estudios/cargador.js",
+    "estudios/pixel-integracion.js",
+    "estudios/ultra-integracion.js",
+    "workspace/arbol.js",
+    "estudios/ejemplos-forjas.js",
+    "estudios/publi-webtoon.js"
+  ],
+  "fuentes_runtime": [
+    "fuentes/core/inicio.js",
+    "fuentes/sandbox/lenguajes.js",
+    "fuentes/sandbox/ejecucion.js",
+    "fuentes/sandbox/adjuntos-python.js",
+    "fuentes/workspace/archivos.js",
+    "fuentes/workspace/proyecto.js",
+    "fuentes/workspace/capacidades.js",
+    "fuentes/workspace/estrategias.js",
+    "fuentes/workspace/oficios.js",
+    "fuentes/workspace/supervisor.js",
+    "fuentes/workspace/integrador.js",
+    "fuentes/workspace/agente.js",
+    "fuentes/distribucion/prepublicacion.js",
+    "fuentes/core/chat-base.js",
+    "fuentes/modelos/descarga.js",
+    "fuentes/memoria/perfiles.js",
+    "fuentes/modelos/mesa.js",
+    "fuentes/memoria/copias.js",
+    "fuentes/memoria/biblioteca.js",
+    "fuentes/galeria/estudio.js",
+    "fuentes/core/chat-mesa.js",
+    "fuentes/workspace/adjuntos.js",
+    "fuentes/memoria/chats.js",
+    "fuentes/core/utilidades.js"
+  ],
+  "original_sha256": "a5e700bb64f4ceee847f1005f9c7088d6c5526dee20485ef1be97b1c19816576",
+  "entrega": "PR1_CANDIDATO_PREPUBLICACION_P2P_PASO3_SELLADO",
+  "cambios": [
+    "nativefs-python",
+    "large-project-workerfs",
+    "agent-resume",
+    "nexo-portable",
+    "legacy-context-filter",
+    "sesion-compartida-e2e",
+    "visor-conjunto-multimedia",
+    "p2p-juegos-sandbox-seguro",
+    "p2p-paso3-root-mismatch",
+    "consolidacion-final-atomica",
+    "manifiesto-final-integridad"
+  ],
+  "flujo_proyecto": [
+    "fuentes/workspace/proyecto.js",
+    ".mdv.rules",
+    "workspace/tareas/",
+    "workspace/copias/",
+    "mdv_memoria/repowiki.json"
+  ],
+  "bloques": [
+    "Quest Mode + edición segura",
+    "RepoWiki 2.0 + contexto elástico",
+    "Supervisor determinista + recursos adaptativos",
+    "Integrador único + aprendizaje de reglas",
+    "Capacidades Vivas + delegación + trabajos persistentes",
+    "Estrategias Vivas + habilidades aprendidas",
+    "Oficios Vivos + recetas adaptativas + evidencia con decaimiento",
+    "Forjas Oro · contrato universal + Videojuegos Pro + capacidades offline + certificación",
+    "Distribución profesional · migración segura + preflight + SBOM + privacidad de paquete",
+    "Red/P2P y persistencia adaptativa · bloques cifrados + IndexedDB + migración + accesibilidad"
+  ],
+  "capacidades_vivas": {
+    "fuente": "fuentes/workspace/capacidades.js",
+    "evidencias": "workspace/tareas/evidencias/",
+    "checkpoints": "workspace/tareas/checkpoints/",
+    "principio": "sumar capacidades; regular recursos sin topes artificiales"
+  },
+  "estrategias_vivas": {
+    "fuente": "fuentes/workspace/estrategias.js",
+    "persistencia": "mdv_memoria/estrategias.json",
+    "prueba": "pruebas/regresiones_bloque5.cjs"
+  },
+  "oficios_vivos": {
+    "fuente": "fuentes/workspace/oficios.js",
+    "persistencia": [
+      "mdv_memoria/oficios.json",
+      "workspace/oficios/oficios.json",
+      "workspace/oficios/<id>.json"
+    ],
+    "prueba": "pruebas/regresiones_bloque6.cjs",
+    "principio": "recetas adaptativas; sustitución por disponibilidad/evidencia; promoción a regla solo por aprobación"
+  },
+  "forjas_oro": {
+    "contrato": "forjas/contrato-oro.js",
+    "catalogo": "forjas/MANIFIESTOS_ORO.json",
+    "videojuegos_pro": [
+      "forjas/videojuegos/motor-nucleo.js",
+      "forjas/videojuegos/fisica-colisiones.js",
+      "forjas/videojuegos/ia-entidades.js",
+      "forjas/videojuegos/empaquetador-web.js"
+    ],
+    "pro": [
+      "forjas/pro/pixel-pro.js",
+      "forjas/pro/audio-pro.js",
+      "forjas/pro/ocr-pro.js",
+      "forjas/pro/narrativa-pro.js",
+      "forjas/pro/escuela-pro.js"
+    ],
+    "pruebas": [
+      "pruebas/forjas_oro.cjs",
+      "pruebas/regresiones_bloque7.cjs"
+    ],
+    "principio": "desacoplar suma reutilización; no se elimina ninguna función previa",
+    "videojuegos_recursos_desacoplados": "forjas/videojuegos/recursos-embebidos.js",
+    "videojuegos_fachada": "forjas/videojuegos.js"
+  },
+  "distribucion_profesional": {
+    "fuente": "fuentes/distribucion/prepublicacion.js",
+    "sbom": "distribucion/SBOM.spdx.json",
+    "terceros": "distribucion/TERCEROS.txt",
+    "secret_scan": "distribucion/REPORTE_SECRETOS.json",
+    "benchmark": "distribucion/BENCHMARK_NODE.json",
+    "vendor_status": "vendor/LOCAL_VENDOR_STATUS.json",
+    "tests": [
+      "pruebas/regresiones_bloque8.cjs",
+      "pruebas/preflight-browser.js",
+      "pruebas/e2e_chromium.py",
+      "pruebas/accesibilidad_estatica.py"
+    ]
+  },
+  "prepublicacion_bloque9": {
+    "prueba": "pruebas/regresiones_bloque9.cjs",
+    "estado": "candidato; no release pública",
+    "red": "bloques + IndexedDB + transferencias múltiples",
+    "migracion": "localStorage + IndexedDB soportados",
+    "accesibilidad": "0 controles sin etiqueta en auditoría estática",
+    "bloqueos": [
+      "vendor offline incompleto",
+      "E2E real bloqueado por entorno",
+      "sesión larga/benchmark i5 8GB pendientes",
+      "monolitos históricos pendientes"
+    ]
+  },
+  "estudios_fuente_unica": {
+    "pixelforge": {
+      "descriptor": "estudios/pixelforge.js",
+      "source": "estudios/pixelforge.html"
+    },
+    "ultraforge": {
+      "descriptor": "estudios/ultraforge.js",
+      "source": "estudios/ultraforge.html"
+    },
+    "principio": "descriptor ligero + HTML fuente única; fallback srcdoc conservado en integraciones"
+  },
+  "ultraforge_modular": {
+    "shell": "estudios/ultraforge.html",
+    "descriptor": "estudios/ultraforge.js",
+    "manifest": "estudios/ultraforge/MANIFIESTO.json",
+    "assembler": "estudios/ultraforge/ensamblar.py",
+    "modules": 18,
+    "app_modules": 14,
+    "vendor_modules": 4,
+    "source_recovery": "runtime factories via Function.toString; sin fetch ni copia secundaria",
+    "portable": "ensamblado autocontenido bajo demanda"
+  },
+  "p2p_paso12": {
+    "estado": "sellado",
+    "worker_hash": "sandbox/hash-worker.js",
+    "worker_hash_embebido": "sandbox/hash-worker.source.js",
+    "pruebas": [
+      "pruebas/regresiones_paso12.cjs",
+      "pruebas/worker_hash_responsividad.cjs",
+      "pruebas/e2e_dos_pares_reanudacion.cjs"
+    ],
+    "paso3": "sellado en p2p_paso3"
+  },
+  "p2p_paso3": {
+    "estado": "sellado",
+    "root_mismatch": "persistido; no consolida ni limpia temporales",
+    "retry": "file-final-request; sin reenviar chunks cuando los bloques siguen íntegros",
+    "manifest_final": [
+      "transferId",
+      "size",
+      "chunkCount",
+      "chunkSize",
+      "rootHash",
+      "fileHash",
+      "hashAlg",
+      "timestamp"
+    ],
+    "pruebas": [
+      "pruebas/regresiones_paso3.cjs",
+      "pruebas/e2e_paso3_root_mismatch.cjs"
+    ]
+  },
+  "p2p_paso4": {
+    "estado": "sellado",
+    "asset_store": "mdv_red_binarios/assets",
+    "content_address": "sha256:<fileHash>",
+    "references": [
+      "files.assetId",
+      "files.sourceRef",
+      "adjuntosMuro.assetId",
+      "adjuntosMuro.sourceRef"
+    ],
+    "gallery_delete": "materializa una sola copia canónica antes de eliminar un origen referenciado",
+    "gc": "solo activos sin referencias; sin límite fijo por edad o cantidad",
+    "pruebas": [
+      "pruebas/regresiones_paso4.cjs",
+      "pruebas/regresiones_paso4_estado_ligero.cjs",
+      "pruebas/e2e_paso4_dedup.cjs"
+    ]
+  },
+  "p2p_paso5": {
+    "estado": "determinista-10/10; WebRTC-real-bloqueado-por-entorno",
+    "arnes": "pruebas/e2e_paso5_certificacion.cjs",
+    "webrtc_real": "pruebas/e2e_paso5_webrtc_real.py",
+    "regresion": "pruebas/regresiones_paso5.cjs",
+    "reportes": [
+      "distribucion/reporte_paso5.json",
+      "distribucion/reporte_paso5_webrtc.json"
+    ],
+    "hallazgos_corregidos": [
+      "identidad P2P estable por profile.id",
+      "GC incluye adjuntosMuro",
+      "sección crítica materialización/GC"
+    ]
+  }
+}

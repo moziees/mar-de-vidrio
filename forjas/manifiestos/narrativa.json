@@ -1,0 +1,15 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "narrativa",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Narrativa",
+  "file": "forjas/narra-y-comunes.js",
+  "capabilities": [
+    "narrativa.generar",
+    "narrativa.pulir",
+    "narrativa.guardar"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}

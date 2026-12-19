@@ -1,0 +1,11 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+r=Path(__file__).resolve().parents[1]
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page();errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.set_content('<html><body><textarea id="nexoTexto">Pregunta importada</textarea><input id="nexoEnlace" value="https://example.org"></body></html>');page.add_script_tag(path=str(r/'estudios/ejemplos-forjas.js'));page.add_script_tag(path=str(r/'estudios/publi-webtoon.js'));page.evaluate("window.room='prueba';window.mdvAudienciaSalaActiva=()=>room;window.sent=[];window.mdvAudienciaEnviarSala=async(s,t)=>{sent.push([s,t]);return {id:'r1',fecha:'hoy'}};MDVMediaForge.open('publiforge');window.incoming=(s,id,origen='')=>dispatchEvent(new CustomEvent('mdv:audiencia-sala',{detail:{sala:s,peer:'p1',mensaje:{id,texto:'Pregunta '+id,autor:'Ana',origen}}}))")
+ f=page.locator('.mdv-media-forge[aria-label="PubliForge"]');f.locator('.mf-audience > summary').click();page.evaluate("incoming('prueba','0')");assert f.locator('[data-q=queue] option').count()==0
+ f.locator('[data-q=bindRoom]').click();page.evaluate("incoming('otra','0');incoming('prueba','1');incoming('prueba','1');incoming('prueba','2','publiforge')");assert f.locator('[data-q=queue] option').count()==1
+ f.locator('[data-q=answer]').fill('Respuesta a Ana');f.locator('[data-q=accept]').click();f.locator('[data-q=history] > details > summary').click();f.get_by_role('button',name='Enviar respuesta a prueba').click();assert page.evaluate('sent')==[['prueba','Respuesta a Ana']];assert f.get_by_role('button',name='Enviado a sala').is_disabled()
+ f.locator('[data-q=nexo]').click();assert 'Pregunta importada' in f.locator('[data-q=queue]').inner_text();page.evaluate("room='otra';incoming('prueba','3')");assert f.locator('[data-q=queue] option').count()==1
+ f.locator('[data-f=example]').select_option('0');f.locator('[data-a=example]').click();assert 'Sin sala vinculada' in f.locator('[data-q=room]').inner_text();page.evaluate("incoming('otra','4')");assert f.locator('[data-q=queue] option').count()==0
+ assert not errs,errs;print('OK Chromium aislado: vinculación explícita, sala distinta, duplicados, envío simulado, Nexo y cambio de proyecto');b.close()

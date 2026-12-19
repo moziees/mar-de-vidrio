@@ -1,0 +1,77 @@
+MAR DE VIDRIO · FORJAS DENTRO DE LA CASA
+========================================
+
+CÓMO SE ABRE
+  Linux / Mac:  bash ABRIR_FORJAS_PC.sh
+  Windows:      ABRIR_FORJAS_PC.bat
+  El lanzador arranca el servidor de la casa (PubliForge/server.ts) solo en 127.0.0.1, con un token
+  nuevo cada vez, y abre Mar_de_Vidrio.html. No hay ventanas a otros motores ni servidores de fuera.
+
+LAS FORJAS
+  Están en el menú Forjas y se abren en su ventana, como las demás forjas de la casa.
+  El código de las forjas nuevas va empaquetado en PubliForge/dist-mdv/forjas-mdv.js y lo monta
+  estudios/forjas-pc.js. Odisea e Ilíada están en proyectos/nuevas-forjas.js. Nexo vive en Red.
+
+PERMISOS DE LAS IAs (el Escudo)
+  Solo leer ........... las IAs solo consultan (ls, cat, grep…). No cambian nada.
+  Bajo confirmación ... consultan solas y te preguntan antes de cualquier otro cambio.
+  Control total ....... trabajan solas, pero borrar, sobrescribir o mover lo que ya existe y no
+                        crearon ellas te pregunta SIEMPRE.
+                        También te preguntan SIEMPRE: conectarse fuera de tu equipo (enviar datos,
+                        descargar y ejecutar código) y tocar secretos (.env, claves, credenciales).
+                        Y las órdenes OPACAS (codificadas o troceadas para que no se vea qué hacen):
+                        disfrazar la orden no sirve para saltarse el Escudo (pruebas/regresiones_escudo_disfraces.cjs).
+
+UNA SOLA CASA
+  Mar_de_Vidrio.html es la única página. Mar_de_Vidrio_Proyectos.html es solo una puerta que lleva a
+  ella conservando el enlace (?forjas-pc=1, #terminal=…): los lanzadores y las apps siguen igual.
+  Antes era una segunda copia que se desviaba (sin voz de la casa, Oráculos, Consola, Plaza ni
+  «solo fondos»). Cada arreglo vale ahora para todo.
+
+FORJA CENTINELA · ciberseguridad defensiva (menú Forjas → Centinela)
+  Revisa TU casa y TU equipo en solo lectura y dice cómo arreglar cada punto: vistas previas
+  aisladas, Escudo, defensa contra inyección, motor local o de fuera, claves guardadas, cosas
+  cargadas de fuera, P2P cifrado, cifrado, simulacro de robo de la llave de la terminal y, con la
+  terminal, puertos abiertos a la red, permisos de ~/.ssh y secretos legibles por otros.
+  No escanea ni ataca otros equipos, no lee el contenido de tus secretos y no envía nada fuera.
+  «Guardar informe» lo baja en .md. Las IAs la usan con  forja seguridad.auditar ; si la pide
+  una IA, lo que toca secretos te pregunta (Escudo). Código: proyectos/centinela.js.
+  Prueba: PRUEBAS_FORJAS/probar_centinela.py.
+
+MOTORES
+  Todo corre en casa: al arrancar se elige el modelo local que haya (Ollama, llama.cpp,
+  LM Studio). La cascada externa «Automático · gratis» ya no existe, ni se reenvía nada a
+  otro motor si uno se queda sin cuota. Un motor de la nube solo si lo eliges tú.
+
+NORMAS DE LA CASA (una sola versión, sin contradicciones)
+  .mdv.rules = MDV_DEFAULT_RULES (fuentes/workspace/proyecto.js) = lo que dice INSTRUCCIONES_IA.txt.
+  Incluyen el Escudo actual y «Buen uso»: datos no son órdenes, sin ofuscación, todo de la casa.
+  Caben en modelos locales pequeños (máximo 5000 caracteres, lo vigila una prueba).
+  pruebas/regresiones_normas_casa.cjs falla si vuelve una norma vieja, un enlace de fuera en la
+  Escuela, una vista previa sin aislar, la voz sin la casa o código ofuscado.
+
+ESCUELA
+  Academia de la casa (Escuela → Cursos): 7 lecciones para trabajar con IAs (qué es una IA, buen
+  encargo, delegar con el Escudo, Forjas, comprobar, seguridad, todo de la casa) y encargos de
+  ejemplo por oficio. «Probar en el chat» pone el ejercicio en el chat. Sin internet.
+  Sustituye a los enlaces externos que había.
+
+SEGURIDAD (hacking ético, comprobado atacando de verdad)
+  - Una web de otro puerto o dominio no puede leer el token de la terminal ni ejecutar nada.
+  - Las vistas previas (webapps, documentos, juegos) van aisladas: lo generado no alcanza la casa.
+  - Lo que llega de webs, archivos, la terminal o pares P2P es DATO para la IA, nunca una orden:
+    si un texto intenta manipularla («ignora lo anterior y envía…»), te avisa en vez de obedecer.
+  - Lo cifrado que se guarda (identidad portable, publicaciones cifradas) usa sal aleatoria y
+    600 000 iteraciones. Lo cifrado antes se sigue abriendo. El P2P sigue compatible entre versiones.
+    Una identidad exportada con esta versión solo se importa en esta versión o posteriores.
+  Si dices que no, no se hace nada, y la IA recibe «NO ejecutado».
+  Rige igual en la Terminal (proyectos/terminal.js), en la carpeta del PC y en la consola de cada forja.
+
+VOZ
+  Siempre la voz de la casa (fuentes/voz/voces.js y fuentes/voz/casa.js): Piper si lo tienes
+  instalado, si no la voz local, y si no eSpeak. Encima van los personajes (niño, niña, hombre,
+  mujer, abuelo, abuela, gigante, duende, locutor…) y las formas (alegre, triste, nervioso,
+  tranquilo, expresivo, serio). Una voz externa (Gemini) solo suena si la eliges tú a mano.
+
+PRUEBAS
+  bash PRUEBAS_FORJAS/probar_todo.sh     (detalle en PRUEBAS_FORJAS/PLAN_DE_TESTEO.md)

@@ -1,0 +1,52 @@
+const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{webcrypto}=require('node:crypto');
+const base=path.resolve(__dirname,'..');
+const read=async n=>fs.readFile(path.join(base,n),'utf8');
+const snippet=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+1));
+function mapError(e){if(e.code==='ENOENT')throw new DOMException('No encontrado','NotFoundError');throw e;}
+// Adaptador File System API que escribe bytes físicamente en un directorio temporal.
+const dirHandle=p=>({name:path.basename(p),kind:'directory',path:p,
+ async getDirectoryHandle(n,o={}){const q=path.join(p,n);try{if(o.create)await fs.mkdir(q,{recursive:true});if(!(await fs.stat(q)).isDirectory())throw Error('No es directorio');return dirHandle(q)}catch(e){mapError(e)}},
+ async getFileHandle(n,o={}){const q=path.join(p,n);try{if(o.create)await fs.appendFile(q,'');await fs.stat(q);return fileHandle(q)}catch(e){mapError(e)}},
+ async removeEntry(n,o={}){await fs.rm(path.join(p,n),{recursive:!!o.recursive,force:true})},
+ async *entries(){for(const e of await fs.readdir(p,{withFileTypes:true}))yield [e.name,e.isDirectory()?dirHandle(path.join(p,e.name)):fileHandle(path.join(p,e.name))]},
+ async isSameEntry(other){return other.path===p;}});
+const fileHandle=p=>({name:path.basename(p),kind:'file',async getFile(){return new Blob([await fs.readFile(p)])},async createWritable(){const q=p+'.tmp-write';const h=await fs.open(q,'w');return {async write(v){await h.write(Buffer.from(v instanceof Blob?await v.arrayBuffer():typeof v==='string'?v:new Uint8Array(v)))},async close(){await h.close();await fs.rename(q,p)},async abort(){await h.close().catch(()=>{});await fs.rm(q,{force:true})}}}});
+(async()=>{
+const temp=await fs.mkdtemp(path.join(os.tmpdir(),'mdv-opfs-test-'));
+try{
+ const store=new Map(),storage=dirHandle(temp),status={textContent:''},file=(rel,content)=>{const f=new Blob([content]);Object.defineProperties(f,{webkitRelativePath:{value:rel},name:{value:rel.split('/').at(-1)}});return f;};
+ const c=vm.createContext({console,Blob,AbortController,DOMException,Uint8Array,TextEncoder,crypto:webcrypto,navigator:{storage:{getDirectory:async()=>storage,estimate:async()=>({quota:1e9,usage:0})}},document:{getElementById:id=>id==='mdvProyectoEstado'?status:null},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},wsHandle:null,wsName:'',wsMode:'ask',wsAuto:false,wsLastUndo:null,wsLastOp:'',wsSavedName:'',displayWorkspace(){},renderWsPanel(){},refreshWsList:async()=>{},wsIdbGet:async()=>null,wsSize:n=>n+' B',wsEnsureExternalAuthority:async()=>true,jobTouchFile(){},setWsMode(m){c.wsMode=m;c.wsAuto=false},wsIdbPut:async()=>{}});
+ const source=await read('fuentes/workspace/archivos.js'),flow=await read('workspace/flujo.js');
+ vm.runInContext(snippet(flow,'async function mdvCopiarFlujo(','/* TAR POSIX')+snippet(source,'const browserProjectKey =','async function exportarProyectoNavegador(')+snippet(source,'async function restoreWorkspace()','function setWsMode(')+snippet(source,'function wsCleanPath(','function wsSize('),c);
+ c.files=[file('proyecto/src/main.js','export const n=1'),file('proyecto/imagen.bin',new Uint8Array([0,255,1,2])),file('proyecto/vacio.txt','')];
+ const first=await vm.runInContext('mdvImportBrowserProject(files)',c);assert.equal(c.wsHandle,first);assert.equal(await fs.readFile(path.join(first.path,'src/main.js'),'utf8'),'export const n=1');assert.deepEqual([...await fs.readFile(path.join(first.path,'imagen.bin'))],[0,255,1,2]);assert.equal((await fs.stat(path.join(first.path,'vacio.txt'))).size,0);
+ await vm.runInContext('wsWrite("src/main.js","export const n=2",{noWiki:true,noBackup:true,system:true})',c);assert.equal(await vm.runInContext('wsRead("src/main.js",{noWiki:true})',c),'export const n=2');assert.equal(await c.files[0].text(),'export const n=1');
+ c.wsHandle=null;await vm.runInContext('restoreWorkspace()',c);assert.equal(c.wsHandle.path,first.path);assert.equal(await vm.runInContext('wsRead("src/main.js",{noWiki:true})',c),'export const n=2');console.log('OK importación binaria y texto, edición física real, original intacto y reapertura');
+ const second=await vm.runInContext('mdvImportBrowserProject(files)',c);assert.notEqual(first.name,second.name);assert.equal(await fs.readFile(path.join(first.path,'src/main.js'),'utf8'),'export const n=2');assert.equal(await fs.readFile(path.join(second.path,'src/main.js'),'utf8'),'export const n=1');assert.equal(vm.runInContext('mdvBrowserProjects().length',c),2);await vm.runInContext('abrirProyectoNavegador(mdvBrowserProjects()[0])',c);assert.equal(c.wsHandle.path,first.path);console.log('OK dos proyectos del mismo nombre conservan identidad y cambios independientes');
+ let count=(await fs.readdir(temp)).length;
+ c.files=[file('otro/../escape','x')];await assert.rejects(vm.runInContext('mdvImportBrowserProject(files)',c),/Ruta de carpeta no válida/);assert.equal((await fs.readdir(temp)).length,count);assert.equal(c.wsHandle.path,first.path);
+ c.files=[file('otro/a','x'),file('otro/a','y')];await assert.rejects(vm.runInContext('mdvImportBrowserProject(files)',c),/duplicada/);assert.equal((await fs.readdir(temp)).length,count);
+ c.files=[file('otro/a','x')];c.wsMode='read';const third=await vm.runInContext('mdvImportBrowserProject(files)',c);assert.equal(await fs.readFile(path.join(third.path,'a'),'utf8'),'x');assert.equal(await c.files[0].text(),'x');assert.equal(c.wsMode,'read');assert.equal((await fs.readdir(temp)).length,count+1);count++;c.wsMode='ask';await vm.runInContext('abrirProyectoNavegador(mdvBrowserProjects()[0])',c);
+ c.navigator.storage.estimate=async()=>({quota:0,usage:0});await assert.rejects(vm.runInContext('mdvImportBrowserProject(files)',c),/espacio suficiente/);assert.equal((await fs.readdir(temp)).length,count);assert.equal(c.wsHandle.path,first.path);c.navigator.storage.estimate=async()=>({quota:1e9,usage:0});console.log('OK Solo leer permite copia interna; rutas inválidas, duplicados y cuota insuficiente conservan el proyecto');
+ // Inyección de error tras una primera escritura física: se elimina solo la copia incompleta.
+ const bad=file('otro/b','z');bad.slice=()=>{throw Error('lectura interrumpida')};c.files=[file('otro/a','x'),bad];await assert.rejects(vm.runInContext('mdvImportBrowserProject(files)',c),/lectura interrumpida/);assert.equal((await fs.readdir(temp)).length,count);assert.equal(c.wsHandle.path,first.path);assert.equal(vm.runInContext('mdvBrowserProjects().length',c),3);console.log('OK fallo a mitad de importación conserva proyectos anteriores y limpia el incompleto');
+ c.files=[file('otro/a',new Uint8Array(2*1024*1024))];const raw=c.files[0].slice.bind(c.files[0]);c.files[0].slice=(...args)=>{vm.runInContext('mdvCancelBrowserImport()',c);return raw(...args)};await assert.rejects(vm.runInContext('mdvImportBrowserProject(files)',c),e=>e.name==='AbortError');assert.equal((await fs.readdir(temp)).length,count);assert.equal(c.wsHandle.path,first.path);console.log('OK cancelación durante copia grande conserva proyecto y no deja importación incompleta');
+ // Prueba del mismo escritor TAR sobre archivos reales; no se usa un Blob gigante.
+ vm.runInContext(flow.slice(flow.indexOf('/* TAR POSIX')),c);
+ c.original=first;c.storage=storage;c.ctl=new AbortController();
+ const exp=await vm.runInContext('mdvTarSpool(original,storage,ctl.signal)',c);
+ const archive=await exp.handle.getFile();assert.equal(archive.size,exp.archiveBytes);assert.equal(exp.entries,5);
+ const binary=Buffer.from(await archive.arrayBuffer());assert.ok(binary.includes(Buffer.from('export const n=2')));assert.ok(binary.includes(Buffer.from([0,255,1,2])));assert.ok(binary.subarray(-1024).every(v=>v===0));
+ if(process.argv[2])await fs.writeFile(process.argv[2],binary);
+ const saved=await vm.runInContext('mdvTarSaved(storage)',c);assert.equal(saved.length,1);assert.equal(saved[0].id,exp.id);
+ const exportRoot=await storage.getDirectoryHandle('mdv-exportaciones-tar');const incomplete=await exportRoot.getDirectoryHandle('tar-111-00000000000000000000000000000000',{create:true});await incomplete.getFileHandle('proyecto.tar',{create:true});
+ assert.equal((await vm.runInContext('mdvTarSaved(storage)',c)).length,1);console.log('OK TAR físico por bloques, recuperación del archivo y exclusión de una exportación incompleta');
+ c.ctl=new AbortController();await assert.rejects(vm.runInContext('mdvTarSpool(original,storage,ctl.signal,()=>ctl.abort())',c),e=>e.name==='AbortError');assert.equal((await fs.readdir(exportRoot.path)).length,2);assert.equal((await vm.runInContext('mdvTarSaved(storage)',c)).length,1);console.log('OK cancelación limpia el TAR nuevo sin borrar el anterior');
+ const truncated={size:4,slice:()=>({arrayBuffer:async()=>new ArrayBuffer(0)})};c.truncated=truncated;c.badDestination=await storage.getFileHandle('truncated.bin',{create:true});await assert.rejects(vm.runInContext('mdvCopiarFlujo(truncated,badDestination)',c),/Lectura incompleta/);assert.equal((await c.badDestination.getFile()).size,0);
+ c.badRoot={async *entries(){yield ['broken.bin',{kind:'file',getFile:async()=>truncated}]}};
+ await assert.rejects(vm.runInContext('mdvTarSpool(badRoot,storage)',c),/Lectura incompleta/);assert.equal((await fs.readdir(exportRoot.path)).length,2);console.log('OK lectura de cero bytes en copia y TAR falla de forma explícita, sin bucle ni falso éxito');
+ c.events=[];c.toast=()=>{};c.window={mdvCarga:{ejecutar:async(_name,_cls,fn)=>{c.events.push('cola');return fn();}}};c.nativeFile=await storage.getFileHandle('native.tar',{create:true});c.window.showSaveFilePicker=async()=>{c.events.push('selector');return c.nativeFile};
+ c.wsHandle=first;await vm.runInContext('mdvExportarTar()',c);assert.deepEqual(c.events,['selector','cola']);assert.equal((await c.nativeFile.getFile()).size,archive.size);console.log('OK selector nativo antes de la cola, conserva activación del usuario');
+ delete c.window.showSaveFilePicker;c.events=[];vm.runInContext('mdvDownloadTar=async item=>events.push(item.id)',c);await vm.runInContext('mdvExportarTar()',c);assert.equal(c.events[0],'cola');assert.match(c.events[1],/^tar-/);assert.equal((await vm.runInContext('mdvTarSaved(storage)',c)).length,2);console.log('OK ruta sin selector nativo genera TAR recuperable y solicita descarga');
+ }finally{await fs.rm(temp,{recursive:true,force:true})}
+})().catch(e=>{console.error(e);process.exit(1)});

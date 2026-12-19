@@ -1,0 +1,25 @@
+const fs=require('fs');const path=require('path');
+const root=path.resolve(__dirname,'..');
+const ar=fs.readFileSync(path.join(root,'fuentes/workspace/archivos.js'),'utf8');
+const ag=fs.readFileSync(path.join(root,'fuentes/workspace/agente.js'),'utf8');
+const ch=fs.readFileSync(path.join(root,'fuentes/memoria/chats.js'),'utf8');
+const au=fs.readFileSync(path.join(root,'fuentes/modelos/descarga.js'),'utf8');
+let ok=0;function a(x,m){if(!x)throw Error(m);ok++}
+a(ar.includes('mdvParseLocalMaintenanceIntent'),'falta parser de mantenimiento local');
+a(ar.includes("kind:'cleanup-app'"),'falta intención cleanup-app');
+a(ar.includes('wsFindAppRemnants'),'falta inventario de restos');
+a(ar.includes('wsRemoveAppRemnants'),'falta eliminación de restos');
+a(ar.includes('wsCleanupAppRemnants'),'falta flujo scan/remove');
+a(ar.includes("name==='.mdv_papelera'||name==='.git'||name==='node_modules'"),'limpieza no excluye áreas técnicas');
+a(ar.includes("x.length>=3"),'no exige nombre mínimo para atribuir restos');
+a(ag.includes('```cleanup-app:'),'agente no conoce herramienta cleanup-app');
+a(ag.includes("kind:'cleanup-app'"),'parser agente no reconoce cleanup-app');
+a(ch.includes("areq.kind === 'cleanup-app'"),'chat no ejecuta cleanup-app');
+a(ch.includes('mdvParseLocalMaintenanceIntent'),'orden nativa no intercepta mantenimiento');
+a(!au.includes("autoExpected={model:mesaModels.length>=2"),'Auto sigue fijando modelo inicial');
+a(au.includes("mode:'adaptive'"),'Auto no está en modo adaptativo');
+a(au.includes("jobLog(currentJob(),'relevo'"),'Auto no registra relevo de modelo');
+a(au.includes('esperando cualquier modelo disponible'),'Auto sigue esperando un modelo específico');
+a(au.includes("jobLog(currentJob(),'entorno'"),'Auto no registra cambio de carpeta');
+a(!au.includes("esperando carpeta '+autoExpected.folder"),'Auto sigue bloqueado por carpeta anterior');
+console.log('AUTO_LIMPIEZA_RESTOS '+ok+'/17 OK');

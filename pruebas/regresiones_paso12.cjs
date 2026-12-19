@@ -1,0 +1,22 @@
+const fs=require('fs');
+const social=fs.readFileSync('redes/social.js','utf8');
+const ses=fs.readFileSync('redes/sesion-compartida.js','utf8');
+const html=fs.readFileSync('Mar_de_Vidrio.html','utf8');
+const rebuild=fs.readFileSync('reconstruir.py','utf8');
+const worker=fs.readFileSync('sandbox/hash-worker.js','utf8');
+const fail=[];const ok=(x,m)=>{if(!x)fail.push(m)};
+ok(html.includes('id="srcHashWorker"')&&html.includes('sandbox/hash-worker.source.js'),'HTML no incrusta el worker SHA-256 local');
+ok(rebuild.includes("('hash-worker','srcHashWorker')"),'reconstruir.py no regenera hash-worker.source.js');
+ok(worker.includes("d.op==='sha256'")&&worker.includes("d.op==='sha256-batch'"),'worker no expone hash individual y por lotes');
+ok(social.includes("'receiving'")&&social.includes("'hashing'")&&social.includes("status:'valid'")&&social.includes("'corrupt'"),'faltan estados formales receiving/hashing/valid/corrupt');
+ok(social.includes("id:fid+':'+i")&&social.includes('expectedHash')&&social.includes('timestamp'),'registro IndexedDB no usa transferencia+índice con hash/timestamp');
+ok(social.includes('redChatSha256Batch')&&social.includes('RED_HASH_SRC'),'revalidación no usa worker de hash');
+ok(social.includes("c.status!=='valid'")&&social.includes('missing.push(i)'),'un estado incompleto podría contarse como válido');
+ok(social.includes('await redChatGuardarArchivo')&&social.includes('await redChatChunkCleanup'),'consolidación/limpieza no están separadas');
+ok(social.indexOf('await redChatGuardarArchivo')<social.indexOf('await redChatChunkCleanup'),'los temporales se limpian antes de guardar el Blob final');
+ok(ses.includes("type:'file-state'")&&ses.includes('validRanges')&&ses.includes('missingRanges')&&ses.includes('corruptRanges'),'file-state no expone rangos');
+ok(ses.includes('missing.length<=256?st.missing:undefined'),'protocolo no evita listas gigantes cuando usa rangos');
+ok(ses.includes('redChatRangesToIndices'),'emisor no acepta missingRanges');
+ok(ses.includes("Array.isArray(req?.missing)"),'se perdió compatibilidad con missing[]');
+if(fail.length){console.error('FAIL Paso 1/2\n- '+fail.join('\n- '));process.exit(1)}
+console.log('OK Paso 1/2: estados atómicos, worker SHA-256 y reanudación por rangos');

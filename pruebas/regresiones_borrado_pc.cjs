@@ -1,0 +1,34 @@
+const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const get=async f=>fs.readFile(path.join(root,f),'utf8');
+function section(s,a,b){const i=s.indexOf(a),j=b?s.indexOf(b,i+1):s.length;assert(i>=0&&j>i);return s.slice(i,j);}
+class Dir{
+ constructor(p){this.p=p;this.kind='directory';}
+ async *entries(){for(const e of await fs.readdir(this.p,{withFileTypes:true}))yield [e.name,e.isDirectory()?new Dir(path.join(this.p,e.name)):{kind:'file'}];}
+ async removeEntry(name,opts={}){await fs.rm(path.join(this.p,name),{recursive:!!opts.recursive});}
+ async getDirectoryHandle(name,{create=false}={}){const p=path.join(this.p,name);if(create)await fs.mkdir(p,{recursive:true});assert((await fs.stat(p)).isDirectory());return new Dir(p);}
+ async getFileHandle(name,{create=false}={}){const p=path.join(this.p,name);if(create)await fs.appendFile(p,'');return {p,kind:'file',getFile:async()=>{const stat=await fs.stat(p);return new File([await fs.readFile(p)],name,{lastModified:stat.mtimeMs});}};}
+}
+(async()=>{
+const a=await get('fuentes/workspace/archivos.js'),b=await get('fuentes/workspace/agente.js'),c=await get('fuentes/memoria/copias.js');
+const src=section(a,'async function wsEnsureExternalAuthority(','let mdvPendingLocalTask')+section(a,'async function wsFilesEqualExact(','async function wsWalkFiles')+section(a,'async function wsDeleteExactDuplicates(','async function wsDedupeExact')+section(a,'function wsNormOwnerToken(','async function wsWalkEntries')+section(a,'async function wsRemoveAppRemnants(','async function wsCleanupAppRemnants')+section(a,'async function wsDelete(')+section(b,'async function undoLastWrite(','function renderWsPanel')+section(c,'async function podarCopias(','async function restaurarUltimaCopia')+section(a,'async function mdvImportBrowserProject(','async function exportarProyectoNavegador');
+const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'mdv-borrado-'));try{
+ const put=async(p,s)=>{await fs.mkdir(path.dirname(path.join(tmp,p)),{recursive:true});await fs.writeFile(path.join(tmp,p),s);};
+ const exists=async p=>{try{await fs.stat(path.join(tmp,p));return true;}catch(e){if(e.code==='ENOENT')return false;throw e;}};
+ const base=new Dir(tmp);let answer=false,prompts=[];const st=new Map();const ctx=vm.createContext({wsMode:'auto',wsName:'prueba',wsHandle:base,wsLastUndo:null,wsLastOp:'',localStorage:{getItem:k=>st.get(k),setItem:(k,v)=>st.set(k,v)},confirm:m=>{prompts.push(m);return answer;},console,Date,JSON,Uint8Array,AbortController,crypto:globalThis.crypto,document:{getElementById:()=>null},navigator:{storage:{getDirectory:async()=>new Dir(path.join(tmp,'interno'))}},browserProjectsIndexKey:'projects',mdvBrowserImportCtl:null,mdvBrowserProjects:()=>[],mdvActivateBrowserProject:(h)=>{ctx.wsHandle=h;},mdvCopiarFlujo:async(f,h)=>fs.writeFile(h.p,Buffer.from(await f.arrayBuffer())),useSnapshot:()=>{throw Error('No debe degradar importación a snapshot');},wsGetHandle:async rel=>{const p=path.join(tmp,rel),name=path.basename(p),dir=new Dir(path.dirname(p)),s=await fs.stat(p);return {name,dir,kind:s.isDirectory()?'dir':'file',h:s.isDirectory()?new Dir(p):await dir.getFileHandle(name)};},wsDirFor:async rel=>({dir:new Dir(path.dirname(path.join(tmp,rel))),file:path.basename(rel)}),wsDirAt:async rel=>new Dir(path.join(tmp,rel)),wsRead:async rel=>fs.readFile(path.join(tmp,rel),'utf8'),wsCleanPath:p=>p,wsSize:n=>String(n),renderWsPanel(){},refreshWsList:async()=>{},toast(){},wsDropTabs(){},setTimeout});
+ vm.runInContext(src,ctx);const run=s=>vm.runInContext(s,ctx);
+ const scenarios=[
+ ['duplicados','dup.txt',async()=>{await put('keep.txt','igual');await put('dup.txt','igual');ctx.report={workspace:'prueba',groups:[{keeper:'keep.txt',duplicates:['dup.txt'],size:5}]};},()=>run('wsDeleteExactDuplicates(report,{confirmed:true})')],
+ ['restos','appcache',async()=>{await put('appcache/resto','datos');ctx.report={workspace:'prueba',names:['app'],candidates:[{path:'appcache'}]};},()=>run('wsRemoveAppRemnants(report,{confirmed:true})')],
+ ['directo','directo.txt',()=>put('directo.txt','datos'),()=>run("wsDelete('directo.txt')")],
+ ['deshacer','nuevo.txt',async()=>{await put('nuevo.txt','datos');ctx.wsLastUndo={rel:'nuevo.txt',prev:null};},()=>run('undoLastWrite()')],
+ ['copias','mdv_copias/chats/huérfano.json',async()=>{await put('mdv_copias/chats/huérfano.json','datos');await put('mdv_copias/chats/vigente.json','vigente');await put('mdv_copias/copia_2026-11-29.json',JSON.stringify({chatRefs:[{path:'mdv_copias/chats/vigente.json'}]}));},()=>run('podarCopias()')]
+ ];
+ for(const mode of ['auto','ask']){ctx.wsMode=mode;for(const [name,target,setup,call] of scenarios){await setup();answer=false;prompts=[];await call();assert(await exists(target),name+' cancelado debe conservar');assert.equal(prompts.length,1,name+' una confirmación');answer=true;prompts=[];await call();assert(!(await exists(target)),name+' confirmado debe borrar');assert(prompts.length===1||(prompts.length===2&&/Realmente estás seguro/.test(prompts[1])),name+' sin duplicar confirmaciones (borrar archivo: doble confirmación de la casa)');console.log('PASS',mode,name,'cancelación y confirmación con archivos reales');}}
+ assert(await exists('keep.txt'));assert(await exists('mdv_copias/chats/vigente.json'));
+ ctx.wsMode='read';for(const [name,target,setup,call] of scenarios){await setup();answer=true;prompts=[];try{await call();}catch(e){assert.match(e.message,/Solo leer/);}assert(await exists(target),name+' Solo leer no borra');assert.equal(prompts.length,0);}
+ console.log('PASS Solo leer: cinco rutas no modifican el PC');
+ await fs.mkdir(path.join(tmp,'interno'));await put('original.txt','sin tocar');const f=new File([await fs.readFile(path.join(tmp,'original.txt'))],'original.txt');Object.defineProperty(f,'webkitRelativePath',{value:'proyecto/original.txt'});ctx.files=[f];prompts=[];const imported=await run('mdvOpenSelectedFolder(files)');assert.equal(await fs.readFile(path.join(imported.p,'original.txt'),'utf8'),'sin tocar');assert.equal(await fs.readFile(path.join(tmp,'original.txt'),'utf8'),'sin tocar');assert.equal(prompts.length,0);console.log('PASS Solo leer: importación interna sin modificar original (adaptador de disco, no OPFS real)');
+ ctx.wsHandle=base;ctx.wsMode='auto';await put('modificado.txt','después');ctx.wsLastUndo={rel:'modificado.txt',prev:new Blob(['antes'])};prompts=[];await run('undoLastWrite()');assert.equal(await fs.readFile(path.join(tmp,'modificado.txt'),'utf8'),'antes');assert.equal(prompts.length,0);console.log('PASS Control total: deshacer escritura sin borrado ni confirmación');
+}finally{await fs.rm(tmp,{recursive:true,force:true});}
+})().catch(e=>{console.error(e);process.exit(1);});

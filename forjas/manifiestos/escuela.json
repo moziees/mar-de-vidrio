@@ -1,0 +1,13 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "escuela",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Escuela",
+  "file": "forjas/escuela.js",
+  "capabilities": [
+    "escuela.generar"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}

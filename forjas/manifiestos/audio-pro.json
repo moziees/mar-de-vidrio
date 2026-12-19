@@ -1,0 +1,14 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "audio-pro",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Audio Pro",
+  "file": "forjas/pro/audio-pro.js",
+  "capabilities": [
+    "audio.mix",
+    "audio.wav"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}

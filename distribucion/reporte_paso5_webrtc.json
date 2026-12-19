@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "step": 5,
+  "kind": "browser-real",
+  "status": "blocked-environment",
+  "room": "mdv-paso5-real-1795690030",
+  "checks": {},
+  "errors": [
+    "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:36037/Mar_de_Vidrio.html\nCall log:\n  - navigating to \"http://127.0.0.1:36037/Mar_de_Vidrio.html\", waiting until \"domcontentloaded\"\n"
+  ],
+  "url": "http://127.0.0.1:36037/Mar_de_Vidrio.html"
+}

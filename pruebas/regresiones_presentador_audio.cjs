@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict');require('../estudios/publi-webtoon.js');const {presenterMouth,drawPresenter}=global.MDVMediaForge;
+const tone=Float32Array.from({length:1024},(_,i)=>.15*Math.sin(i*.1)),silence=new Float32Array(1024);
+assert.equal(presenterMouth(silence),0);let x=0;for(let i=0;i<10;i++)x=presenterMouth(tone,x);assert(x>.8&&x<=1,x);const peak=x;for(let i=0;i<24;i++)x=presenterMouth(silence,x);assert.equal(x,0);assert(presenterMouth(tone,0,.01)<presenterMouth(tone,0,.05));assert.equal(presenterMouth(silence,NaN),0);
+let mouth=[];const ctx=new Proxy({}, {get:(_,k)=>k==='ellipse'?((x,y,rx,ry)=>mouth.push(ry)):(()=>{}),set:()=>true});drawPresenter(ctx,720,1280,1,{},0);const closed=mouth.at(-1);drawPresenter(ctx,720,1280,1,{},peak);assert(mouth.at(-1)>closed*3);console.log('OK envolvente: silencio, voz, ataque, cierre, valores inválidos y apertura gráfica');

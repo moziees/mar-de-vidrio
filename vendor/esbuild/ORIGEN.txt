@@ -1,0 +1,2 @@
+esbuild-wasm 0.28.1, MIT, https://github.com/evanw/esbuild
+Binario original de 13.940.120 bytes extraído del paquete local suministrado suministrado. El portador JS codifica el binario sin modificarlo para file://.

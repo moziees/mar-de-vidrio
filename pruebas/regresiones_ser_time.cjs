@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict');
+const time=require('../core/ser-time.js');
+const job={id:'a',goal:'entregar'};
+const observe=o=>time.observeJob(job,o);
+let e=observe({kind:'file',path:'x.js',ok:true});assert.equal(e.kind,'useful');
+e=observe({kind:'pruebas',path:'x.js',ok:false,testExecuted:true});assert.equal(e.kind,'resistance');assert.equal(e.delta.resistance,1);assert.equal(e.delta.loss,0);
+e=observe({kind:'file',path:'x.js',ok:true,changed:false});assert.equal(e.kind,'observed');assert.equal(e.delta.loss,0);assert.equal(e.delta.resistance,0);
+assert.equal(time.classify({kind:'pruebas',repeated:true,skipped:true}),'observed');
+e=observe({kind:'pruebas',path:'x.js',ok:false,repeated:true,testExecuted:true});assert.equal(e.kind,'loss');assert.equal(e.delta.loss,1);
+e=observe({kind:'patch',path:'x.js',ok:true});assert.equal(e.kind,'useful');
+e=observe({kind:'pruebas',path:'x.js',ok:true});assert.equal(e.recovered,true);
+assert.deepEqual(job.serTime.state,{t:5,useful:3,observations:5,resistance:1,loss:1,recoveries:1});
+assert.equal(job.serTime.pending.length,0);assert.equal(job.serTime.events.length,6);
+const restored=JSON.parse(JSON.stringify(job));time.observeJob(restored,{kind:'delivery',ok:true});assert.equal(restored.serTime.state.useful,4);assert.equal(restored.serTime.events.length,7);assert.equal(job.serTime.events.length,6);
+assert.equal(time.transition(time.fresh(),{ok:false,cancelled:true}).state.t,0);
+assert.throws(()=>time.transition({t:1,S:9,I:1,R:0,D:0,recoveries:0},{ok:true}));
+assert.match(time.guidance(restored),/El cierre depende de las pruebas/);
+const corrupt={serTime:{version:1,state:{}}};assert.equal(time.observeJob(corrupt,{ok:true}),null);assert.ok(corrupt.serTimeError);assert.deepEqual(corrupt.serTime.state,{});
+assert.equal(e.ser,null);assert.equal(time.equation(10,4,2,1),11);assert.throws(()=>time.equation(10,undefined,2,1));assert.equal(time.classify({ok:false,repeated:true}),'observed');
+console.log('SER/TIME: resistencia y pérdida separadas; recuperación, cambio de modelo, persistencia portable, cancelación y estado inválido. OK');
+;(async()=>{
+  // Sin IndexedDB, no fingir persistencia ni descartar la experiencia de la sesión.
+  const before=time.status().summary.global.t;
+  await time.recordShared('motores.codigo',{kind:'forja',ok:false});
+  await time.recordShared('motores.codigo',{kind:'forja',ok:true});
+  const status=time.status();assert.ok(status.storageError);assert.ok(status.unsaved>=2);assert.ok(status.summary.global.t>=before+1);
+  assert.equal(status.summary.group['motores.codigo'].individual.recoveries,0);
+  assert.equal(status.summary.group['motores.codigo'].individual.resistance,0);assert.equal(status.summary.group['motores.codigo'].individual.loss,0);
+  assert.equal(time.sessionExport().persistent,false);
+  console.log('SER/TIME: memoria común en sesión ante almacenamiento no disponible, exportable y explícitamente no persistente. OK');
+  const observeScale=(escala,S,I,R,D=0)=>time.recordScale({escala,unidad:'unidad explícita de prueba',S,I,R,D,evidencia:'medición de prueba '+escala,testExecuted:true,repeated:D!==0});
+  const empty=time.fractalContext();assert(Object.values(empty).every(x=>x.estado===null));
+  await observeScale('Mente',10,4,2);let f=time.fractalContext();assert.equal(f.Mente.estado.S_t1,12);assert.equal(f.Individuo.estado,null);assert.equal(f.Individuo.entradas.Mente.id,f.Mente.estado.id);
+  await observeScale('Individuo',30,5,1);f=time.fractalContext();assert.equal(f.Individuo.estado.S_t1,34);assert.equal(f.Individuo.estado.recibe.Mente.S_t1,12);assert.equal(f.Grupo.entradas.Individuo.S_t1,34);
+  await observeScale('Grupo',100,20,5,3);await observeScale('Global',500,50,20);f=time.fractalContext();assert.equal(f.Grupo.estado.S_t1,112);assert.equal(f.Global.estado.recibe.Grupo.S_t1,112);assert.equal(f.Grupo.entradas.Global.S_t1,530);
+  await observeScale('Grupo',112,10,2);await observeScale('Individuo',34,3,1);await observeScale('Mente',12,4,1);f=time.fractalContext();assert.equal(f.Grupo.estado.recibe.Global.S_t1,530);assert.equal(f.Individuo.estado.recibe.Grupo.S_t1,120);assert.equal(f.Mente.estado.recibe.Individuo.S_t1,36);assert.equal(f.Mente.estado.S_t1,15);
+  assert.throws(()=>time.recordScale({escala:'Mente',unidad:'u',evidencia:'x',S:15,I:1,R:0,D:1}),/prueba repetida/);
+  assert.throws(()=>time.recordScale({escala:'Mente',unidad:'u',evidencia:'x',S:15,I:1,R:0}),/magnitudes/);
+  assert.match(time.guidance(null),/Estados y observaciones TIME explícitos por escala/);assert.match(time.guidance(null),/motores.codigo/);
+  assert.equal(time.status().summary.global.t,status.summary.global.t);assert.equal(time.sessionExport().summary.fractal.Mente.estado.S_t1,15);
+  console.log('PASS TIME: cuatro estados independientes, subida y bajada de observaciones, magnitudes explícitas y sin conversión de contadores. Memoria de sesión.');
+
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,38 @@
+{
+  "app": "mar-de-vidrio",
+  "kind": "perfil",
+  "perfil": {
+    "id": "pmwht09dy1qxa",
+    "name": "moziee",
+    "createdAt": 1794745290886,
+    "updatedAt": 1797189690056,
+    "chatId": "cmxm26veyj2oi",
+    "jobId": "",
+    "goal": "",
+    "pendientes": [],
+    "summary": "",
+    "notas": [],
+    "lastModel": "DeepSeek",
+    "activeModelId": "deepseek",
+    "wsMode": "auto",
+    "chatIds": [
+      "cmx58c9kcmzq0",
+      "cmxcxfsldpgcx",
+      "cmxdwu8sufwyt",
+      "cmxegip6hanrp",
+      "cmxehwpgd7inr",
+      "cmxesm6mh1j8p",
+      "cmxfhol0a10z5",
+      "cmxfhpqtluewm",
+      "cmxgm6bmarnip",
+      "cmxguzy0yc12m",
+      "cmxhhxx3yj3r5",
+      "cmxid4jwyk09k",
+      "cmxiw3bc6vgah",
+      "cmxiwfmfxj85o",
+      "cmxm26veyj2oi"
+    ],
+    "jobIds": []
+  },
+  "exportado": "2026-12-13T19:21:30.056Z"
+}

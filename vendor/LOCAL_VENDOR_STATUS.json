@@ -1,0 +1,30 @@
+{
+  "tesseract.min.js": {
+    "present": true,
+    "sha256": "000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e"
+  },
+  "tesseract-worker.min.js": {
+    "present": true,
+    "sha256": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d"
+  },
+  "pdfjs/pdf.mjs": {
+    "present": true,
+    "sha256": "2792b7c390ad6d5f4245d326b70deebbc990fa4bcac691412f6df886abb9e867"
+  },
+  "pdfjs/pdf.worker.mjs": {
+    "present": true,
+    "sha256": "8336aabf764cb08c818555a2fd2545e4fed10837146de927564875c93b3c4f83"
+  },
+  "tessdata/spa.traineddata": {
+    "present": true,
+    "quality": "best",
+    "bytes": 13570187,
+    "sha256": "e2c1ffdad8b30f26c45d4017a9183d3a7f9aa69e59918be4f88b126fac99ab2c"
+  },
+  "tessdata/eng.traineddata": {
+    "present": true,
+    "quality": "best",
+    "bytes": 15400601,
+    "sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba"
+  }
+}

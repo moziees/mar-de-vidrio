@@ -1,0 +1,8 @@
+{
+  "productName": "Mar de Vidrio",
+  "version": "1.0.0",
+  "identifier": "es.mardevidrio.escritorio",
+  "build": { "frontendDist": "ui" },
+  "app": { "windows": [] },
+  "bundle": { "active": false, "icon": ["icons/icon.png"] }
+}

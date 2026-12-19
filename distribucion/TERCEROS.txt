@@ -1,0 +1,146 @@
+MAR DE VIDRIO · INVENTARIO DE TERCEROS
+============================================
+
+JSZip 3.10.1
+  Licencia: MIT OR GPL-3.0
+  Ruta: vendor/jszip.js
+  Incluido: sí
+  SHA-256: 6523bca271f6edffcaf86d89afb53a9fd69b50b979fdc9654638d4188adacbd5
+
+pako embedded-legacy
+  Licencia: MIT
+  Ruta: vendor/pako.js
+  Incluido: sí
+  SHA-256: f4b836b635673128967151ad23ba7975964db1248c3682338b709440ebe466da
+
+esbuild-wasm 0.28.1
+  Licencia: MIT
+  Ruta: vendor/esbuild/browser.min.js
+  Incluido: sí
+  SHA-256: acb03304a2501b12179b1c747aef65119904da8573c75ad1a6086e5761495c16
+
+esbuild-wasm 0.28.1
+  Licencia: MIT
+  Ruta: vendor/esbuild/esbuild-wasm-bytes.js
+  Incluido: sí
+  SHA-256: e495b1e949b30d3b307f2a65868603e0ae3c3a8d63206ce21940d0a524c60859
+
+tesseract.js 7.0.0
+  Licencia: Apache-2.0
+  Ruta: vendor/tesseract.min.js
+  Incluido: NO (opcional / pendiente de empaquetar)
+  SHA-256: —
+
+pdfjs-dist 6.5.438
+  Licencia: Apache-2.0
+  Ruta: vendor/pdfjs/pdf.mjs
+  Incluido: NO (opcional / pendiente de empaquetar)
+  SHA-256: —
+
+@tesseract.js-data/spa 1.0.0
+  Licencia: MIT
+  Ruta: vendor/tessdata/spa.traineddata.gz
+  Incluido: NO (opcional / pendiente de empaquetar)
+  SHA-256: —
+
+@tesseract.js-data/eng 1.0.0
+  Licencia: MIT
+  Ruta: vendor/tessdata/eng.traineddata.gz
+  Incluido: NO (opcional / pendiente de empaquetar)
+  SHA-256: —
+
+bignumber.js 9.3.1
+  Licencia: MIT
+  Ruta: vendor/motores/bignumber.js/bignumber.js
+  Incluido: sí
+  SHA-256: 08ff132ba18de1678e18a9f68bcad39cc970c94f7d219850468b2a7510cff0ce
+
+fraction.js 5.3.4
+  Licencia: MIT
+  Ruta: vendor/motores/fraction.js/fraction.js
+  Incluido: sí
+  SHA-256: 169542b29b6749b6f9a0a2a613ca2339b893d81f05a97ba46ed8aa0ee430299c
+
+protobufjs 7.6.6
+  Licencia: BSD-3-Clause
+  Ruta: vendor/motores/protobufjs/protobuf.js
+  Incluido: sí
+  SHA-256: a5690b7b726dd617f180005582c1fef3a18b1c6142c7fd0623977b1e26aa1446
+
+typescript 5.8.3
+  Licencia: Apache-2.0
+  Ruta: vendor/motores/typescript/typescript.js
+  Incluido: sí
+  SHA-256: dd17428736a07e1db1a138d8a14295ddb2699ba780ee15038acdd2c6da5373a0
+
+acorn 8.15.0
+  Licencia: MIT
+  Ruta: vendor/motores/acorn/acorn.js
+  Incluido: sí
+  SHA-256: fdb08546776ec6228b03e8d02b40d4ab3255bae5f401adba7ff5dad927ac5c9c
+
+pptxgenjs 4.0.0
+  Licencia: MIT
+  Ruta: vendor/motores/pptxgenjs/pptxgen.bundle.js
+  Incluido: sí
+  SHA-256: ab17e9c619b099cee283f0b5010c846585976a1e3d81b841153dc86bbc52cf51
+
+plotly 3.3.1
+  Licencia: MIT
+  Ruta: vendor/motores/plotly/plotly.min.js
+  Incluido: sí
+  SHA-256: e2b0f77ee8156ff9d525852fe4acb7bfe7d85e8a2e1da0523f6d16209b848968
+
+tree-sitter 0.24.7 (gramática JavaScript del DEB, versión no declarada)
+  Licencia: MIT
+  Ruta: vendor/motores/tree-sitter/tree-sitter.js
+  Incluido: sí
+  SHA-256: 46f3e24433243260a7224af2b409753744a54b5fc4e69235db8701f4f47b326b
+
+motion 12.43.0
+  Licencia: MIT
+  Ruta: vendor/motores/motion/motion.dev.js
+  Incluido: sí
+  SHA-256: 2feb9dab64ef3acb4157da6e6b2c307572772610253d4ee2a04d4a762cc20acb
+
+marked 4.0.19
+  Licencia: MIT
+  Ruta: vendor/motores/marked/marked.js
+  Incluido: sí
+  SHA-256: 91e90d63828ffe48d7ab281a4005f512e6b069b01a9e3b18aa69a0b2a4f2f317
+
+mathjax 3.2.1
+  Licencia: Apache-2.0
+  Ruta: vendor/motores/mathjax/tex-svg-full.js
+  Incluido: sí
+  SHA-256: 87d82f5c3b1fe8c1e0c95379a881204a4c7077fee45602414a11850266728e12
+
+prismjs 1.30.0
+  Licencia: MIT
+  Ruta: vendor/motores/prismjs/prism.js
+  Incluido: sí
+  SHA-256: b801451d9b4cbf1857715a97ecae442e26c111bab6e19fee0e83dfda70cc2900
+
+codemirror 5.58.3
+  Licencia: MIT
+  Ruta: vendor/motores/codemirror/lib/codemirror.js
+  Incluido: sí
+  SHA-256: 6bb54e40daf6a348791102d7a8e5a13bcc0f85a6afce2c21a6a3fc29ed20c9c0
+
+source-map-js 1.2.4
+  Licencia: BSD-3-Clause
+  Ruta: vendor/motores/source-map-js/browser.js
+  Incluido: sí
+  SHA-256: 372e01335295fc23c734411d913bac0eb814a9c0645e35766e56b1b7843f2bfb
+
+react-stack 19.3.1 / ReactDOM 19.3.1
+  Licencia: MIT
+  Ruta: vendor/motores/react-stack/browser.js
+  Incluido: sí
+  SHA-256: 08defb4637bdaaab6a766efeb3c9275db6a49a40b7f87145b3e239c5701d5a2e
+
+postcss-stack 8.5.33 / value-parser 4.2.0
+  Licencia: MIT AND BSD-3-Clause
+  Ruta: vendor/motores/postcss-stack/browser.js
+  Incluido: sí
+  SHA-256: 52011babdc6ad081c08dd8540e827ff7a659b8a1c0165a3af2f401db98e35e07

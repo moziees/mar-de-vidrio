@@ -1,0 +1,15 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "musica",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Música",
+  "file": "forjas/musica.js",
+  "capabilities": [
+    "musica.midi",
+    "musica.juego",
+    "musica.generar"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}

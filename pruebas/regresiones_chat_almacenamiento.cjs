@@ -1,0 +1,22 @@
+const fs=require('fs');
+const path=require('path');
+const root=path.resolve(__dirname,'..');
+const read=(p)=>fs.readFileSync(path.join(root,p),'utf8');
+function ok(x,msg){if(!x){console.error('FAIL',msg);process.exit(1)} console.log('OK',msg)}
+const src=read('fuentes/memoria/chats.js');
+const rt=read('core/runtime.js');
+const html=read('Mar_de_Vidrio.html');
+const orden=JSON.parse(read('fuentes/orden.json'));
+ok(orden.includes('fuentes/memoria/chats.js'),'chats.js sigue en la reconstrucción');
+ok(src.includes("const CHAT_DB_NAME = 'mdv_chats_store'"),'cuerpos de chat separados en IndexedDB');
+ok(src.includes('sorted.map(chatMeta)'),'localStorage guarda índice ligero, no cuerpos duplicados');
+ok(!src.includes('CHATS_MAX'),'sin máximo fijo de chats');
+ok(!src.includes('archivarCaen(antiguos)'),'persistir no crea una segunda copia automática en mdv_archivo');
+const desc=read('fuentes/modelos/descarga.js');
+ok(desc.includes('values[CHATS_KEY]=casaEmpacar(JSON.stringify(loadChats()))'),'copia explícita conserva historial completo para restauración');
+ok(rt.includes("const CHAT_DB_NAME = 'mdv_chats_store'"),'runtime reconstruido conserva almacén separado');
+ok(!rt.includes('const CHATS_MAX = 50'),'runtime no reintroduce límite 50');
+ok(!/class=["'][^"']*msg user/.test(html),'HTML distribuido no contiene mensajes de usuario incrustados');
+ok(!/hoklka|White Rider|Heptacorde|Wilkow|Holka/i.test(html),'HTML distribuido no reinyecta historial antiguo conocido');
+ok(html.length < 1024*1024,'HTML principal sigue ligero (<1 MiB)');
+console.log('PASS regresiones_chat_almacenamiento');

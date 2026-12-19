@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "step": 5,
+  "startedAt": "2026-12-18T20:40:41.271Z",
+  "environment": {
+    "kind": "deterministic-node",
+    "webrtcReal": "not-run"
+  },
+  "scenarios": [
+    {
+      "id": 1,
+      "name": "flujo normal A→B",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "fileHash": "432d5bf423c89a929e6fb0ef75f97b714707b410ac3997fa6d11b860d65852a1",
+        "bytesTotal": 1049353,
+        "bytesReenviados": 0,
+        "temporalesHuerfanos": 0
+      }
+    },
+    {
+      "id": 2,
+      "name": "corte y reanudación selectiva",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "test": "OK E2E dos pares: E2E, corte, rangos, corrupción selectiva, reenvío de 1 bloque, hash raíz y limpieza",
+        "requestMode": "missingRanges"
+      }
+    },
+    {
+      "id": 3,
+      "name": "bloque alterado y reparación quirúrgica",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "test": "cubierto por e2e_dos_pares_reanudacion.cjs",
+        "bloquesExtra": 1
+      }
+    },
+    {
+      "id": 4,
+      "name": "root-mismatch sin retransmitir bytes sanos",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "test": "OK E2E Paso 3: rootHash malo no consolida; cierre fresco consolida sin reenviar bytes y limpia después",
+        "chunksReenviados": 0,
+        "request": "file-final-request"
+      }
+    },
+    {
+      "id": 5,
+      "name": "deduplicación Galería/P2P/Muro",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "test": "OK E2E Paso 4: referencias sin duplicar, materialización única al borrar origen y GC sin huérfanos",
+        "copiasCanonicasMax": 1
+      }
+    },
+    {
+      "id": 6,
+      "name": "rehidratación + GC sin referencias rotas",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "referenciasRotas": 0,
+        "assetsHuerfanos": 0
+      }
+    },
+    {
+      "id": 7,
+      "name": "responsividad del hilo principal durante SHA-256",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "test": "OK worker SHA-256: 96 bloques validados fuera del hilo principal · ticks main=56",
+        "mainThreadTicks": 56
+      }
+    },
+    {
+      "id": 8,
+      "name": "aislamiento E2E y sandbox sin claves",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "claveIncorrectaRechazada": true,
+        "secretosExpuestosSandbox": 0
+      }
+    },
+    {
+      "id": 9,
+      "name": "carrera materialización sourceRef→assetId vs GC",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "referenciasRotas": 0,
+        "assetsBorradosPrematuramente": 0
+      }
+    },
+    {
+      "id": 10,
+      "name": "caída brusca y recuperación desde persistencia",
+      "status": "pass",
+      "kind": "deterministic",
+      "metrics": {
+        "missingTrasReinicio": [
+          3,
+          7
+        ],
+        "bytesReenviados": 131072,
+        "fileHash": "7dd5d322e2470eabcbc639172df629580d1ad4c58bc56d0ccf38acc376f1974f"
+      }
+    }
+  ],
+  "metrics": {
+    "scenariosPassed": 10,
+    "scenariosTotal": 10,
+    "brokenReferences": 0,
+    "orphanAssets": 0,
+    "secretsExposed": 0
+  },
+  "finishedAt": "2026-12-18T20:40:41.707Z",
+  "status": "deterministic-pass"
+}

@@ -1,0 +1,474 @@
+{
+  "format": "mdv-vendor-catalog-2",
+  "principle": "instalacion modular; ninguna libreria opcional se carga al arrancar salvo que un modulo la solicite",
+  "packs": {
+    "esencial": [
+      "tesseract",
+      "pdfjs",
+      "babel",
+      "pyodide",
+      "sqljs",
+      "ffmpeg-core",
+      "lamejs",
+      "esbuild-wasm"
+    ],
+    "graficos-2d": [
+      "pixijs",
+      "upng",
+      "gifuct"
+    ],
+    "graficos-3d": [
+      "three",
+      "twgl",
+      "gl-matrix",
+      "basis-universal"
+    ],
+    "fuentes": [
+      "opentype",
+      "fontkit"
+    ],
+    "audio": [
+      "howler",
+      "wavefile",
+      "lamejs"
+    ],
+    "fisica": [
+      "matter-js",
+      "cannon-es"
+    ],
+    "datos": [
+      "fflate",
+      "sqljs"
+    ],
+    "ia-red": [
+      "transformers-js",
+      "web-llm",
+      "trystero"
+    ],
+    "todo": [
+      "tesseract",
+      "pdfjs",
+      "babel",
+      "pyodide",
+      "sqljs",
+      "ffmpeg-core",
+      "lamejs",
+      "three",
+      "twgl",
+      "gl-matrix",
+      "pixijs",
+      "opentype",
+      "upng",
+      "howler",
+      "wavefile",
+      "matter-js",
+      "cannon-es",
+      "fflate",
+      "transformers-js",
+      "web-llm",
+      "trystero",
+      "esbuild-wasm"
+    ]
+  },
+  "libraries": [
+    {
+      "id": "tesseract",
+      "version": "7.0.0",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/naptha/tesseract.js",
+      "kind": "multi-file",
+      "status": "installable",
+      "category": [
+        "ocr",
+        "documentos"
+      ]
+    },
+    {
+      "id": "pdfjs",
+      "version": "6.5.438",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/mozilla/pdf.js",
+      "kind": "multi-file",
+      "status": "installable",
+      "category": [
+        "pdf",
+        "documentos"
+      ]
+    },
+    {
+      "id": "babel",
+      "version": "7.26.4",
+      "license": "MIT",
+      "repo": "https://github.com/babel/babel",
+      "kind": "single",
+      "status": "installable",
+      "category": [
+        "codigo",
+        "transpilacion"
+      ]
+    },
+    {
+      "id": "pyodide",
+      "version": "0.26.4",
+      "license": "MPL-2.0",
+      "repo": "https://github.com/pyodide/pyodide",
+      "kind": "archive",
+      "status": "installable",
+      "category": [
+        "python",
+        "sandbox"
+      ]
+    },
+    {
+      "id": "sqljs",
+      "version": "1.11.0",
+      "license": "MIT",
+      "repo": "https://github.com/sql-js/sql.js",
+      "kind": "multi-file",
+      "status": "installable",
+      "category": [
+        "sql",
+        "datos"
+      ]
+    },
+    {
+      "id": "ffmpeg-core",
+      "version": "0.12.10",
+      "license": "LGPL/GPL components; revisar build",
+      "repo": "https://github.com/ffmpegwasm/ffmpeg.wasm",
+      "kind": "multi-file",
+      "status": "installable",
+      "category": [
+        "video",
+        "audio",
+        "multimedia"
+      ]
+    },
+    {
+      "id": "lamejs",
+      "version": "1.2.1",
+      "license": "LGPL-3.0",
+      "repo": "https://github.com/zhuker/lamejs",
+      "kind": "single",
+      "status": "installable",
+      "category": [
+        "audio",
+        "mp3"
+      ]
+    },
+    {
+      "id": "three",
+      "version": "0.187.0",
+      "license": "MIT",
+      "repo": "https://github.com/mrdoob/three.js",
+      "kind": "esm",
+      "status": "installable",
+      "category": [
+        "3d",
+        "webgl",
+        "webgpu"
+      ],
+      "files": [
+        {
+          "local": "vendor/three/three.module.js",
+          "url": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "min_bytes": 500000
+        }
+      ]
+    },
+    {
+      "id": "twgl",
+      "version": "7.0.0",
+      "license": "MIT",
+      "repo": "https://github.com/greggman/twgl.js",
+      "kind": "umd",
+      "status": "installable",
+      "category": [
+        "webgl",
+        "3d-low-level"
+      ],
+      "files": [
+        {
+          "local": "vendor/twgl/twgl-full.min.js",
+          "url": "https://cdn.jsdelivr.net/npm/twgl.js@7.0.0/dist/7.x/twgl-full.min.js",
+          "min_bytes": 40000
+        }
+      ]
+    },
+    {
+      "id": "gl-matrix",
+      "version": "3.4.4",
+      "license": "MIT",
+      "repo": "https://github.com/toji/gl-matrix",
+      "kind": "umd",
+      "status": "installable",
+      "category": [
+        "matematicas",
+        "3d",
+        "webgl"
+      ],
+      "files": [
+        {
+          "local": "vendor/gl-matrix/gl-matrix-min.js",
+          "url": "https://cdn.jsdelivr.net/npm/gl-matrix@3.4.4/gl-matrix-min.js",
+          "min_bytes": 40000
+        }
+      ]
+    },
+    {
+      "id": "pixijs",
+      "version": "8.23.0",
+      "license": "MIT",
+      "repo": "https://github.com/pixijs/pixijs",
+      "kind": "umd",
+      "status": "installable",
+      "category": [
+        "2d",
+        "webgl",
+        "webgpu",
+        "texturas"
+      ],
+      "files": [
+        {
+          "local": "vendor/pixi/pixi.min.js",
+          "url": "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js",
+          "min_bytes": 300000
+        }
+      ]
+    },
+    {
+      "id": "opentype",
+      "version": "2.0.0",
+      "license": "MIT",
+      "repo": "https://github.com/opentypejs/opentype.js",
+      "kind": "umd",
+      "status": "installable",
+      "category": [
+        "fuentes",
+        "tipografia",
+        "otf",
+        "ttf",
+        "woff"
+      ],
+      "files": [
+        {
+          "local": "vendor/opentype/opentype.min.js",
+          "url": "https://cdn.jsdelivr.net/npm/opentype.js@2.0.0/dist/opentype.min.js",
+          "min_bytes": 100000
+        }
+      ]
+    },
+    {
+      "id": "fontkit",
+      "version": "3.0.0",
+      "license": "MIT",
+      "repo": "https://github.com/foliojs/fontkit",
+      "kind": "esm-tree",
+      "status": "catalog-only",
+      "category": [
+        "fuentes",
+        "tipografia-avanzada",
+        "subset"
+      ],
+      "note": "requiere arbol dist/browser y dependencias; no se finge como fichero unico"
+    },
+    {
+      "id": "basis-universal",
+      "version": "repo-current",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/BinomialLLC/basis_universal",
+      "kind": "wasm-tree",
+      "status": "catalog-only",
+      "category": [
+        "texturas",
+        "ktx2",
+        "basis",
+        "gpu"
+      ],
+      "note": "transcodificador WASM; requiere varios artefactos compilados"
+    },
+    {
+      "id": "upng",
+      "version": "2.2.0",
+      "license": "MIT",
+      "repo": "https://github.com/photopea/UPNG.js",
+      "kind": "single",
+      "status": "installable",
+      "category": [
+        "png",
+        "apng",
+        "imagenes"
+      ],
+      "files": [
+        {
+          "local": "vendor/upng/UPNG.js",
+          "url": "https://cdn.jsdelivr.net/npm/upng-js@2.2.0/UPNG.js",
+          "min_bytes": 20000
+        }
+      ]
+    },
+    {
+      "id": "gifuct",
+      "version": "2.1.2",
+      "license": "MIT",
+      "repo": "https://github.com/matt-way/gifuct-js",
+      "kind": "esm-tree",
+      "status": "catalog-only",
+      "category": [
+        "gif",
+        "imagenes",
+        "animacion"
+      ],
+      "note": "paquete modular; instalar bundle cuando se fije un build navegador estable"
+    },
+    {
+      "id": "howler",
+      "version": "2.2.4",
+      "license": "MIT",
+      "repo": "https://github.com/goldfire/howler.js",
+      "kind": "umd",
+      "status": "installable",
+      "category": [
+        "audio",
+        "spatial-audio"
+      ],
+      "files": [
+        {
+          "local": "vendor/howler/howler.min.js",
+          "url": "https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js",
+          "min_bytes": 25000
+        }
+      ]
+    },
+    {
+      "id": "wavefile",
+      "version": "11.0.0",
+      "license": "MIT",
+      "repo": "https://github.com/rochars/wavefile",
+      "kind": "umd",
+      "status": "installable",
+      "category": [
+        "wav",
+        "audio"
+      ],
+      "files": [
+        {
+          "local": "vendor/wavefile/wavefile.js",
+          "url": "https://cdn.jsdelivr.net/npm/wavefile@11.0.0/dist/wavefile.js",
+          "min_bytes": 50000
+        }
+      ]
+    },
+    {
+      "id": "matter-js",
+      "version": "0.20.0",
+      "license": "MIT",
+      "repo": "https://github.com/liabru/matter-js",
+      "kind": "umd",
+      "status": "installable",
+      "category": [
+        "fisica-2d",
+        "juegos"
+      ],
+      "files": [
+        {
+          "local": "vendor/matter/matter.min.js",
+          "url": "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js",
+          "min_bytes": 70000
+        }
+      ]
+    },
+    {
+      "id": "cannon-es",
+      "version": "0.20.0",
+      "license": "MIT",
+      "repo": "https://github.com/pmndrs/cannon-es",
+      "kind": "esm",
+      "status": "installable",
+      "category": [
+        "fisica-3d",
+        "juegos"
+      ],
+      "files": [
+        {
+          "local": "vendor/cannon/cannon-es.js",
+          "url": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js",
+          "min_bytes": 200000
+        }
+      ]
+    },
+    {
+      "id": "fflate",
+      "version": "0.8.3",
+      "license": "MIT",
+      "repo": "https://github.com/101arrowz/fflate",
+      "kind": "umd",
+      "status": "installable",
+      "category": [
+        "zip",
+        "gzip",
+        "compresion"
+      ],
+      "files": [
+        {
+          "local": "vendor/fflate/fflate.js",
+          "url": "https://cdn.jsdelivr.net/npm/fflate@0.8.3/umd/index.js",
+          "min_bytes": 20000
+        }
+      ]
+    },
+    {
+      "id": "transformers-js",
+      "version": "4.3.2",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/huggingface/transformers.js",
+      "kind": "esm",
+      "status": "existing-optional",
+      "category": [
+        "ia",
+        "onnx",
+        "webgpu"
+      ]
+    },
+    {
+      "id": "web-llm",
+      "version": "catalog",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/mlc-ai/web-llm",
+      "kind": "esm-tree",
+      "status": "existing-optional",
+      "category": [
+        "ia-local",
+        "webgpu"
+      ]
+    },
+    {
+      "id": "trystero",
+      "version": "0.21.6",
+      "license": "MIT",
+      "repo": "https://github.com/dmotz/trystero",
+      "kind": "esm",
+      "status": "existing-optional",
+      "category": [
+        "p2p",
+        "webrtc"
+      ]
+    },
+    {
+      "id": "esbuild-wasm",
+      "version": "0.28.1",
+      "license": "MIT",
+      "repo": "https://github.com/evanw/esbuild",
+      "kind": "bundled",
+      "status": "included",
+      "category": [
+        "codigo",
+        "transpilacion"
+      ],
+      "bundled_files": [
+        "vendor/esbuild/browser.min.js",
+        "vendor/esbuild/esbuild-wasm-bytes.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "jmxfhbbk3hbre8w",
+  "objetivo": "TRABAJA",
+  "estado": "activo",
+  "revisionManual": false,
+  "aprobado": false,
+  "aprobadoEn": 0,
+  "actualizado": "2026-12-12T12:16:19.013Z",
+  "plan": [
+    {
+      "n": 1,
+      "texto": "TRABAJA",
+      "estado": "hecho"
+    }
+  ],
+  "archivos": [
+    "Mar_de_Vidrio/Mar_de_Vidrio.html",
+    "pruebas/verificar_limpieza_forjas.cjs",
+    ".mdv-tests.json",
+    "pruebas/verificar_limpieza_forjas.py"
+  ],
+  "resumen": "Limpieza de forjas en Mar_de_Vidrio.html cerrada y verificada: 0 cargas de scripts de forjas, 0 referencias a forjaBar/motorForjaBar/abrirForja, único </body></html> válido, 38/38 scripts balanceados, CSS huérfano retirado, #sec-forjas desactivada. 392.241→377.034 bytes. pruebas:proyecto PASS (13 comprobaciones, HTML en testedFiles). Motor Python (Pyodide) no instalado: ninguna prueba .py puede ejecutarse; el .py se creó y se eliminó con recibo, cleanup-app sobre 4.866 entradas confirma que solo existe el .cjs. El aviso es caché del ejecutor, no deuda real. Pendiente solo bajo orden explícita: borrado de Mar_de_Vidrio/forjas/ y ABRIR_FORJAS_PC.*"
+}

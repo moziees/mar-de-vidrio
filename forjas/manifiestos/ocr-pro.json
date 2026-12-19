@@ -1,0 +1,14 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "ocr-pro",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "OCR Pro",
+  "file": "forjas/pro/ocr-pro.js",
+  "capabilities": [
+    "ocr.validar",
+    "ocr.tabla"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}

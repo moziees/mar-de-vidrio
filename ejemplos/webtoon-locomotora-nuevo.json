@@ -1,0 +1,62 @@
+{
+  "app": "webtoon",
+  "version": 1,
+  "meta": {
+    "name": "La locomotora de cristal"
+  },
+  "brief": {
+    "tema": "La locomotora de cristal",
+    "publico": "Todos los públicos",
+    "tono": "aventura",
+    "idioma": "es",
+    "marca": "",
+    "cta": ""
+  },
+  "redes": [
+    "WEB",
+    "YT"
+  ],
+  "diseno": {
+    "formato": "WEBTOON",
+    "paleta": "alegre"
+  },
+  "video": {
+    "titulos": []
+  },
+  "mdvVideoSettings": {
+    "scene": "2d",
+    "seconds": 4
+  },
+  "carrusel": {
+    "paleta": "alegre",
+    "fuente": "cita",
+    "n": 4,
+    "sel": 0,
+    "slides": [
+      {
+        "rol": "portada",
+        "layout": "portada",
+        "txt": "La locomotora de cristal",
+        "kicker": "Una aventura sobre raíles"
+      },
+      {
+        "rol": "viñeta",
+        "layout": "vineta",
+        "txt": "En la estación dormida, una luz azul anuncia el último tren.",
+        "paleta": "fria"
+      },
+      {
+        "rol": "viñeta",
+        "layout": "vineta",
+        "txt": "El maquinista gira la llave y las ruedas comienzan a cantar.",
+        "paleta": "mar"
+      },
+      {
+        "rol": "final",
+        "layout": "cartel",
+        "txt": "Al amanecer, la locomotora encuentra un nuevo horizonte.",
+        "paleta": "alegre"
+      }
+    ]
+  }
+}

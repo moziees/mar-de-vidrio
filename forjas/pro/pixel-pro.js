@@ -1,0 +1,8 @@
+/* Forja Pixel Pro · utilidades offline reutilizables */
+(function(g){'use strict';
+function nearest(rgb,palette){let best=palette[0]||[0,0,0],bd=Infinity;for(const p of palette){const d=(rgb[0]-p[0])**2+(rgb[1]-p[1])**2+(rgb[2]-p[2])**2;if(d<bd){bd=d;best=p}}return best}
+function indexed(data,palette){const src=data.data||data,out=new Uint8ClampedArray(src.length);for(let i=0;i<src.length;i+=4){const p=nearest([src[i],src[i+1],src[i+2]],palette);out[i]=p[0];out[i+1]=p[1];out[i+2]=p[2];out[i+3]=src[i+3]}return out}
+function normalMap(height,w,h,strength=2){const src=height.data||height,out=new Uint8ClampedArray(w*h*4),lum=(x,y)=>{x=Math.max(0,Math.min(w-1,x));y=Math.max(0,Math.min(h-1,y));const i=(y*w+x)*4;return (src[i]+src[i+1]+src[i+2])/(3*255)};for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(lum(x+1,y)-lum(x-1,y))*strength,dy=(lum(x,y+1)-lum(x,y-1))*strength,dz=1,len=Math.hypot(dx,dy,dz)||1,i=(y*w+x)*4;out[i]=Math.round((-.5*dx/len+.5)*255);out[i+1]=Math.round((-.5*dy/len+.5)*255);out[i+2]=Math.round((.5*dz/len+.5)*255);out[i+3]=255}return out}
+function atlas(frames,opts={}){const padding=opts.padding??1,maxW=opts.maxWidth||1024;let x=padding,y=padding,row=0,w=0,h=0;const out={frames:{},meta:{app:'Mar de Vidrio Pixel Pro',scale:1}};for(const f of frames||[]){const fw=f.w||f.width,fh=f.h||f.height;if(x+fw+padding>maxW){x=padding;y+=row+padding;row=0}out.frames[f.name||('frame_'+Object.keys(out.frames).length)]={frame:{x,y,w:fw,h:fh}};x+=fw+padding;row=Math.max(row,fh);w=Math.max(w,x);h=Math.max(h,y+fh+padding)}out.meta.size={w,h};return out}
+g.MDVPixelPro={nearest,indexed,normalMap,atlas};
+})(globalThis);

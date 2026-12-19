@@ -1,0 +1,17 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "videojuegos",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Videojuegos",
+  "file": "forjas/videojuegos.js",
+  "capabilities": [
+    "videojuegos.validar",
+    "videojuegos.motor",
+    "videojuegos.godot"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes",
+  "resource_file": "forjas/videojuegos/recursos-embebidos.js",
+  "architecture": "fachada compatible + recursos embebidos desacoplados; exportación HTML único preservada"
+}

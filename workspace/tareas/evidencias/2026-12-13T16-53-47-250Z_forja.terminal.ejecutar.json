@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "at": "2026-12-13T16:53:47.250Z",
+  "capability": "forja.terminal.ejecutar",
+  "ok": false,
+  "objective": "",
+  "evidence": "La terminal necesita abrir con el servidor (ABRIR_CON_TERMINAL.sh), no con doble clic.",
+  "ms": 1,
+  "meta": {
+    "forja": "proyectos-terminal"
+  }
+}

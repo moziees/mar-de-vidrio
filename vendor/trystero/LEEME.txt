@@ -1,0 +1,1 @@
+Trystero 0.21.6 (MIT, npm «trystero»), estrategia nostr, empaquetado con esbuild. Es lo mismo que antes se bajaba de jsdelivr.

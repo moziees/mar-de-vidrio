@@ -1,0 +1,21 @@
+const fs=require('fs');
+const social=fs.readFileSync('redes/social.js','utf8');
+const ses=fs.readFileSync('redes/sesion-compartida.js','utf8');
+const fail=[];const ok=(x,m)=>{if(!x)fail.push(m)};
+ok(/indexedDB\.open\('mdv_red_binarios',\d+\)/.test(social)&&social.includes("createObjectStore('transfers'"),'Paso 3 no persiste estado de transferencia');
+ok(social.includes("'root-mismatch'")&&social.includes('mdv:red-file-root-mismatch'),'no existe estado/evento root-mismatch');
+ok(social.includes("reason:'manifest-root'")&&social.includes("reason:'size'")&&social.includes("reason:'file-hash'"),'diagnóstico final no distingue raíz/tamaño/hash de archivo');
+ok(social.includes('redChatFinalManifest')&&social.includes('transferId')&&social.includes('chunkCount')&&social.includes('chunkSize')&&social.includes('fileHash'),'manifiesto final incompleto');
+ok(social.includes("status:'consolidating'")||social.includes("'consolidating'"),'falta estado consolidating');
+ok(social.includes('Consolidación final no confirmada en IndexedDB'),'no se confirma el guardado final');
+ok(social.includes('Manifiesto final no confirmado'),'no se confirma el manifiesto final');
+const iSave=social.indexOf('const archivoId=await redChatGuardarArchivo');
+const iCleanup=social.indexOf('await redChatChunkCleanup',iSave);
+ok(iSave>=0&&iCleanup>iSave,'los temporales podrían limpiarse antes de consolidar');
+const mismatch=social.indexOf("if(t.fin.rootHash&&computedRoot!==t.fin.rootHash)");
+ok(mismatch>=0&&social.indexOf('return false',mismatch)>mismatch&&social.indexOf('redChatGuardarArchivo',mismatch)>social.indexOf('return false',mismatch),'root mismatch podría llegar al guardado final');
+ok(ses.includes("type==='file-final-request'")&&ses.includes("type:'file-final-request'"),'no existe reintento de cierre sin bytes');
+ok(ses.includes('if(!o.fileHash)o.fileHash=await W.redChatSha256Hex(o.blob)'),'emisor no calcula hash final del Blob');
+ok(ses.includes('chunk:o.chunk')&&ses.includes('fileHash:o.fileHash'),'cierre no lleva metadatos de consolidación');
+if(fail.length){console.error('FAIL Paso 3\n- '+fail.join('\n- '));process.exit(1)}
+console.log('OK Paso 3: root-mismatch, consolidación atómica, manifiesto final y limpieza posterior');

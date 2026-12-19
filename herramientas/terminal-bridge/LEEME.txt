@@ -1,0 +1,71 @@
+TERMINAL-BRIDGE — Puente terminal local para Mar de Vidrio
+============================================================
+
+QUÉ ES
+------
+Un pequeño servidor local (Node, sin dependencias) que permite a la app
+ejecutar comandos concretos en este PC y recibir su salida.
+Por defecto SOLO acepta una lista blanca de comandos y SOLO escucha en
+127.0.0.1 (no accesible desde la red).
+
+REQUISITOS
+----------
+- Node.js instalado (node --version debe funcionar).
+
+ARRANCAR
+--------
+Desde la RAÍZ del proyecto (donde está Mar_de_Vidrio.html):
+
+    node herramientas/terminal-bridge/terminal-bridge.js --root .
+
+Al arrancar imprime el token de sesión. Cópialo: se necesita para ejecutar.
+
+Opciones:
+    --root <ruta>     Raíz permitida (por defecto dos niveles arriba).
+    --puerto <n>      Puerto (por defecto 4321).
+    --token <txt>     Fija el token en lugar de generarlo al azar.
+    --timeout <ms>    Tiempo máximo por comando (por defecto 120000).
+    --maxsalida <n>   Máximo de caracteres por salida (por defecto 200000).
+
+COMPROBAR QUE FUNCIONA
+----------------------
+En otra terminal:
+
+    curl -s http://127.0.0.1:4321/salud
+
+Debe devolver un JSON con {"ok":true,"servicio":"terminal-bridge",...}.
+
+EJECUTAR UN COMANDO
+-------------------
+    curl -s -X POST http://127.0.0.1:4321/ejecutar \
+      -H "content-type: application/json" \
+      -H "x-mdv-token: TU_TOKEN_AQUI" \
+      -d '{"comando":"node","args":["--version"]}'
+
+Con directorio de trabajo relativo a la raíz:
+
+    curl -s -X POST http://127.0.0.1:4321/ejecutar \
+      -H "content-type: application/json" \
+      -H "x-mdv-token: TU_TOKEN_AQUI" \
+      -d '{"comando":"npm","args":["run","build"],"cwd":"PubliForge"}'
+
+SEGURIDAD
+---------
+- Sin shell: los argumentos se pasan como array, no se interpretan.
+- Lista blanca: node, npm, npx, git, ls, cat, sha256sum, wc, head, tail,
+  find, grep, python3, python.
+- cwd confinado a la raíz del proyecto; no se puede salir con "..".
+- Token obligatorio en /ejecutar.
+- Timeout que mata el proceso colgado.
+- Escucha solo en 127.0.0.1.
+
+PARAR
+-----
+Ctrl+C en la terminal donde corre.
+
+NOTA
+----
+Este puente por sí solo no conecta el chat con la consola: es el servidor
+que hace falta para ello. Para que Mar de Vidrio lo use desde el chat hay
+que integrarlo en la app (llamando a /ejecutar con el token). Ese enganche
+es un paso aparte.

@@ -1,0 +1,248 @@
+{
+  "app": "publiforge",
+  "version": 1,
+  "actualizado": "2026-11-04T09:47:18.296Z",
+  "meta": {
+    "name": "Café de especialidad tostado el lunes"
+  },
+  "brief": {
+    "tema": "Café de especialidad tostado el lunes",
+    "publico": "quien trabaja desde casa y toma café de supermercado",
+    "oferta": "bolsa de 250 g de grano del día, tostado los lunes y entregado el martes",
+    "tono": "cercano",
+    "cta": "Escribe TUESTE y te mando el origen",
+    "marca": "Grano Breve",
+    "handle": "granobreve",
+    "idioma": "es",
+    "enlaces": ""
+  },
+  "redes": [
+    "IG",
+    "TIKTOK",
+    "X"
+  ],
+  "activa": "IG",
+  "copy": {
+    "ok": true,
+    "fuente": "plantilla",
+    "json": "n/a",
+    "avisos": [],
+    "paquete": {
+      "titular": "Café de especialidad tostado el lunes",
+      "gancho": "Lo que cambia cuando Café de especialidad tostado el lunes deja de improvisarse",
+      "cuerpo": "Si eres quien trabaja desde casa y toma café de supermercado, bolsa de 250 g de grano del día, tostado los lunes y entregado el martes te quita un problema de encima.\n\nNo hace falta dominar Café de especialidad tostado el lunes: basta con un orden que quien trabaja desde casa y toma café de supermercado pueda sostener.\n\nEmpieza con una prueba corta y quédate solo con lo que puedas comprobar la próxima vez.",
+      "cta": "Escribe TUESTE y te mando el origen",
+      "hashtags": {
+        "alcance": [
+          "parahoy",
+          "tips"
+        ],
+        "nicho": [
+          "cafe-de-especialidad"
+        ],
+        "marca": [
+          "grano-breve"
+        ]
+      },
+      "alt": "Composición con el texto «Café de especialidad tostado el lunes» sobre fondo degradado.",
+      "variantes": [
+        "Bolsa de 250 g de grano del día, tostado los lunes y entregado el martes",
+        "Qué cambia en Café de especialidad tostado el lunes cuando hay orden en bolsa de 250 g de grano"
+      ],
+      "guion": [
+        {
+          "t": 0,
+          "txt": "Café de especialidad tostado el lunes"
+        },
+        {
+          "t": 2.6,
+          "txt": "bolsa de 250 g de grano"
+        },
+        {
+          "t": 5.2,
+          "txt": "Escribe TUESTE y te mando el origen"
+        }
+      ],
+      "carrusel": [
+        {
+          "rol": "portada",
+          "txt": "Café de especialidad tostado el lunes"
+        },
+        {
+          "rol": "problema",
+          "txt": "tostado los lunes y entregado el martes te quita un problema de encima"
+        },
+        {
+          "rol": "contexto",
+          "txt": "basta con un orden que quien trabaja desde casa y toma café de supermercado pueda sostener"
+        },
+        {
+          "rol": "idea",
+          "txt": "Empieza con una prueba corta y quédate solo con lo que puedas comprobar la próxima vez"
+        },
+        {
+          "rol": "idea",
+          "txt": "Bolsa de 250 g de grano del día, tostado los lunes y entregado el martes"
+        },
+        {
+          "rol": "idea",
+          "txt": "Qué cambia en Café de especialidad tostado el lunes cuando hay orden en bolsa de 250 g de grano"
+        },
+        {
+          "rol": "idea",
+          "txt": "Sin un orden claro, lo de Café de especialidad tostado el lunes se decide cada vez desde cero"
+        },
+        {
+          "rol": "idea",
+          "txt": "Poner orden en bolsa de 250 g de grano del día, tostado los lunes sirve para quien trabaja desde casa y toma café"
+        },
+        {
+          "rol": "resumen",
+          "txt": "Separa la preparación de la ejecución"
+        },
+        {
+          "rol": "orden",
+          "txt": "Escribe TUESTE y te mando el origen"
+        }
+      ],
+      "fuente": "plantilla"
+    }
+  },
+  "overrides": {},
+  "diseno": {
+    "layout": "portada",
+    "fuente": "impacto",
+    "paleta": "claro-oscuro",
+    "imagenPrompt": "",
+    "imagenSeed": "",
+    "logo": "",
+    "opacidadScrim": 0.62,
+    "calidad": 2,
+    "formato": "POST45"
+  },
+  "video": {
+    "origin": "",
+    "titulos": [
+      {
+        "t": 0,
+        "txt": "Café de especialidad tostado el lunes"
+      },
+      {
+        "t": 2.6,
+        "txt": "bolsa de 250 g de grano"
+      },
+      {
+        "t": 5.2,
+        "txt": "Escribe TUESTE y te mando el origen"
+      }
+    ],
+    "marca": true,
+    "barra": true
+  },
+  "carrusel": {
+    "slides": [
+      {
+        "rol": "portada",
+        "txt": "Café de especialidad tostado el lunes",
+        "layout": "portada",
+        "kicker": "Lo que cambia cuando Café de especialidad tostado el lunes deja de improvisarse"
+      },
+      {
+        "rol": "problema",
+        "txt": "tostado los lunes y entregado el martes te quita un problema de encima",
+        "layout": "citablanca"
+      },
+      {
+        "rol": "contexto",
+        "txt": "basta con un orden que quien trabaja desde casa y toma café de supermercado pueda sostener",
+        "layout": "centrado"
+      },
+      {
+        "rol": "idea",
+        "txt": "Empieza con una prueba corta y quédate solo con lo que puedas comprobar la próxima vez",
+        "layout": "citablanca"
+      },
+      {
+        "rol": "idea",
+        "txt": "Bolsa de 250 g de grano del día, tostado los lunes y entregado el martes",
+        "layout": "centrado"
+      },
+      {
+        "rol": "idea",
+        "txt": "Qué cambia en Café de especialidad tostado el lunes cuando hay orden en bolsa de 250 g de grano",
+        "layout": "citablanca"
+      },
+      {
+        "rol": "idea",
+        "txt": "Sin un orden claro, lo de Café de especialidad tostado el lunes se decide cada vez desde cero",
+        "layout": "centrado"
+      },
+      {
+        "rol": "idea",
+        "txt": "Poner orden en bolsa de 250 g de grano del día, tostado los lunes sirve para quien trabaja desde casa y toma café",
+        "layout": "citablanca"
+      },
+      {
+        "rol": "resumen",
+        "txt": "Separa la preparación de la ejecución",
+        "layout": "centrado"
+      },
+      {
+        "rol": "orden",
+        "txt": "Escribe TUESTE y te mando el origen",
+        "layout": "cartel",
+        "cta": "Escribe TUESTE y te mando el origen"
+      }
+    ],
+    "n": 10,
+    "sel": 0,
+    "paleta": "alegre",
+    "fuente": "cita",
+    "baseline": [
+      {
+        "rol": "portada",
+        "txt": "Café de especialidad tostado el lunes"
+      },
+      {
+        "rol": "problema",
+        "txt": "tostado los lunes y entregado el martes te quita un problema de encima"
+      },
+      {
+        "rol": "contexto",
+        "txt": "basta con un orden que quien trabaja desde casa y toma café de supermercado pueda sostener"
+      },
+      {
+        "rol": "idea",
+        "txt": "Empieza con una prueba corta y quédate solo con lo que puedas comprobar la próxima vez"
+      },
+      {
+        "rol": "idea",
+        "txt": "Bolsa de 250 g de grano del día, tostado los lunes y entregado el martes"
+      },
+      {
+        "rol": "idea",
+        "txt": "Qué cambia en Café de especialidad tostado el lunes cuando hay orden en bolsa de 250 g de grano"
+      },
+      {
+        "rol": "idea",
+        "txt": "Sin un orden claro, lo de Café de especialidad tostado el lunes se decide cada vez desde cero"
+      },
+      {
+        "rol": "idea",
+        "txt": "Poner orden en bolsa de 250 g de grano del día, tostado los lunes sirve para quien trabaja desde casa y toma café"
+      },
+      {
+        "rol": "resumen",
+        "txt": "Separa la preparación de la ejecución"
+      },
+      {
+        "rol": "orden",
+        "txt": "Escribe TUESTE y te mando el origen"
+      }
+    ]
+  },
+  "kit": {
+    "archivos": [],
+    "entregado": null
+  }
+}

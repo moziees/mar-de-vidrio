@@ -1,0 +1,37 @@
+# Estado del chat — Mar de Vidrio
+
+## Regla de trabajo de este chat
+1. Antes de una herramienta: una línea de intención (qué y por qué).
+2. Al volver el resultado: resumen en texto normal.
+3. Lo importante se escribe en disco aquí y en `tareas/<encargo>/informe.md`.
+Así, si el chat se corta, el razonamiento no se pierde.
+
+## Encargo abierto: puente de terminal local
+Estado: **funcional y verificado en máquina del usuario**.
+
+- Servidor `herramientas/terminal-bridge/terminal-bridge.js` (127.0.0.1:4321), token, lista blanca, cwd confinado.
+- Lanzadores `.sh` / `.bat` + verificador `probar_bridge.py`.
+- Arranque automático añadido a `ABRIR_FORJAS_PC.sh` y `ABRIR_FORJAS_PC.bat`.
+- Pruebas reales (Debian, Node v22.23.5):
+  - `/salud` ok
+  - `node --version` → v22.23.5
+  - `cwd ../../` → HTTP 403 bloqueado
+
+Pendiente:
+- [ ] Probar el arranque automático desde cero: cerrar todo, lanzar solo `ABRIR_FORJAS_PC.sh` y verificar `/salud` sin tocar nada.
+- [ ] Opcional: botón/estado del puente en la interfaz de PubliForge.
+
+## Encargo cerrado: audio sin reproducir + subtítulos
+- `PubliForge/src/engine/audioLectura.ts` + enganche en `VideoStudio.tsx`.
+- Verificado: `npm run build` compila (1715 módulos, sin errores).
+- Informe: `tareas/audio-lectura-videostudio/informe.md`.
+
+## Encargo cerrado: reducción del bundle
+- `PubliForge/vite.config.ts` con `manualChunks` como función (Rolldown).
+- Resultado: principal 3.003 kB → 1.786 kB; three 976 kB y react 210 kB aparte.
+- Verificado con `npm run build` real.
+
+## Offline: OCR y PDF
+- `vendor/pdfjs`, `vendor/tesseract*`, `vendor/tessdata` (modelos `best`).
+- Sellado en `vendor/LOCAL_VENDOR_STATUS.json` con sha256 reales.
+- Código verificado: `forjas/ocr.js` y `pdfjsCargar()` apuntan a las copias locales.

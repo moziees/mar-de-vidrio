@@ -1,0 +1,14 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "mundo",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Mundo · Ojos · Git",
+  "file": "forjas/mundo-ojos-git.js",
+  "capabilities": [
+    "mundo.atender",
+    "git.comando"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}

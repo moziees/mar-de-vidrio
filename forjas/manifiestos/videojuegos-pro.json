@@ -1,0 +1,15 @@
+{
+  "schema": "mdv.forja.oro/1",
+  "id": "videojuegos-pro",
+  "version": "1.0.0",
+  "offline": true,
+  "compatible": true,
+  "name": "Videojuegos Pro",
+  "file": "forjas/videojuegos/",
+  "capabilities": [
+    "videojuegos.fisica.aabb",
+    "videojuegos.ia.astar",
+    "videojuegos.pack.html"
+  ],
+  "principle": "sumar capacidades; no recortar APIs existentes"
+}

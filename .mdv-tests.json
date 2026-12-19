@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "tests": [
+    {
+      "name": "Limpieza de forjas (lógica + HTML real en el conjunto)",
+      "lang": "js",
+      "files": [
+        "pruebas/verificar_limpieza_forjas.cjs",
+        "Mar_de_Vidrio/Mar_de_Vidrio.html"
+      ],
+      "entry": "pruebas/verificar_limpieza_forjas.cjs"
+    }
+  ]
+}
